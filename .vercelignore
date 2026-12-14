@@ -1,0 +1,11 @@
+*.pdf
+*.gs
+ZettBOT.md
+prd.md
+revisi.md
+build_vercel.py
+index.html
+css.html
+js.html
+.git
+.DS_Store

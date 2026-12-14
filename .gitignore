@@ -1,0 +1,12 @@
+# Buku PDF besar (jangan di-upload ke GitHub / Vercel)
+*.pdf
+
+# Sistem macOS & cache lokal
+.DS_Store
+Thumbs.db
+.vercel
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.local

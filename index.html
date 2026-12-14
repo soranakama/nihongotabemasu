@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Nihongo Tabemasu" />
+  <title>Nihongo Tabemasu — 日本語食べます</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <?!= include('css'); ?>
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- Top Navbar -->
+  <header id="topbar" class="topbar hidden">
+    <div class="topbar-inner">
+      <div class="brand" data-action="nav-dashboard" role="button" tabindex="0">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 11h16a8 8 0 0 1-16 0Z"/>
+            <path d="M8 19h8"/>
+            <path d="M13 4l7 5"/>
+            <path d="M10 3l8 6"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Nihongo Tabemasu</div>
+          <div class="brand-sub">日本語食べます</div>
+        </div>
+      </div>
+
+      <nav class="nav-desktop" aria-label="Navigasi Utama">
+        <button type="button" class="nav-btn active" id="navBtnDashboard" data-action="nav-dashboard">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          Meja Makan
+        </button>
+        <button type="button" class="nav-btn" id="navBtnBunpou" data-action="nav-bunpou">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Bunpou
+        </button>
+        <button type="button" class="nav-btn" id="navBtnNgemil" data-action="nav-ngemil">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+          Ngemil
+        </button>
+        <button type="button" class="nav-btn" id="navBtnLeaderboard" data-action="nav-leaderboard">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          Peringkat
+        </button>
+        <button type="button" class="nav-btn hidden" id="navBtnAdmin" data-action="nav-admin">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Dapur Materi
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <select id="globalLevelSelect" class="level-select desktop-only" aria-label="Filter Fokus Level JLPT">
+          <option value="ALL">Level: Semua</option>
+          <option value="N5">Level: N5</option>
+          <option value="N4">Level: N4</option>
+          <option value="N3">Level: N3</option>
+          <option value="N2">Level: N2</option>
+          <option value="N1">Level: N1</option>
+        </select>
+
+        <button type="button" class="icon-btn" id="btnRefreshData" data-action="refresh-data" title="Sinkronkan ulang dari Google Sheets">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span class="desktop-only">Refresh</span>
+        </button>
+
+        <div class="user-chip desktop-only" id="userChip">
+          <span class="user-avatar" id="userAvatar">N</span>
+          <span id="userDisplayName">Pengguna</span>
+          <span class="role-tag hidden" id="userRoleTag">Admin</span>
+        </div>
+
+        <button type="button" class="icon-btn desktop-only" id="btnLogoutDesktop" data-action="logout" title="Keluar akun">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="app-shell">
+    <!-- Loading Screen -->
+    <section id="viewLoading" class="loading-state">
+      <div class="spinner" aria-hidden="true"></div>
+      <div style="font-weight: 700; color: var(--ink-primary);">Menyiapkan Meja Makan...</div>
+      <div style="font-size: 0.84rem; margin-top: 4px;">Menghubungkan sesi dan jadwal belajar JST Anda</div>
+    </section>
+
+    <!-- Vercel Hybrid Backend Connector (tampil jika dibuka di luar GAS dan URL API belum diset) -->
+    <section id="viewPreviewNotice" class="auth-wrap hidden">
+      <div class="auth-card">
+        <div class="auth-noren">
+          <div class="auth-noren-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 11h16a8 8 0 0 1-16 0Z"/>
+              <path d="M8 19h8"/>
+              <path d="M13 4l7 5"/>
+              <path d="M10 3l8 6"/>
+            </svg>
+          </div>
+          <div class="auth-jp">日本語食べます</div>
+          <div class="auth-en">NIHONGO TABEMASU &bull; VERCEL</div>
+          <div class="auth-tagline">Bebas Banner Google &bull; Database Google Sheets</div>
+        </div>
+        <div class="auth-body">
+          <div class="banner-box info" style="margin-bottom:14px;">
+            <strong>Langkah Terakhir (1 Menit):</strong> Tempel <strong>URL Web App Google Apps Script</strong> Anda yang berakhiran <code>/exec</code> agar tampilan Vercel ini langsung tersambung ke Google Sheets <code>nihongotabemasu</code>.
+          </div>
+          <form id="formConnectGasApi" onsubmit="event.preventDefault();">
+            <div class="form-group">
+              <label class="form-label" for="inputGasApiUrl">URL Web App Google Apps Script (/exec)</label>
+              <input type="url" id="inputGasApiUrl" class="form-control" placeholder="https://script.google.com/macros/s/AKfycb.../exec" required />
+              <div class="form-hint">Pastikan <code>code.gs</code> terbaru (v2.4 dengan <code>doPost</code>) sudah di-deploy di Apps Script (Akses: Siapa saja / Anyone).</div>
+            </div>
+            <button type="submit" id="btnConnectGasApi" class="btn btn-primary btn-lg btn-full">
+              Hubungkan ke Google Sheets &amp; Mulai
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Auth View (Noren Gate) -->
+    <section id="viewAuth" class="auth-wrap hidden">
+      <div class="auth-card">
+        <div class="auth-noren">
+          <div class="auth-noren-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 11h16a8 8 0 0 1-16 0Z"/>
+              <path d="M8 19h8"/>
+              <path d="M13 4l7 5"/>
+              <path d="M10 3l8 6"/>
+            </svg>
+          </div>
+          <div class="auth-jp">日本語食べます</div>
+          <div class="auth-en">NIHONGO TABEMASU</div>
+          <div class="auth-tagline">Anti-Ego Learning &bull; 3 Porsi Terukur Setiap Hari</div>
+        </div>
+
+        <div class="auth-body">
+          <div class="segmented-tabs">
+            <button type="button" class="seg-tab active" id="authTabLogin" data-action="auth-tab" data-tab="login">Masuk</button>
+            <button type="button" class="seg-tab" id="authTabRegister" data-action="auth-tab" data-tab="register">Daftar Baru</button>
+          </div>
+
+          <!-- Form Login -->
+          <form id="formLogin" onsubmit="event.preventDefault();">
+            <div class="form-group">
+              <label class="form-label" for="loginEmail">Alamat Email</label>
+              <input type="email" id="loginEmail" class="form-control" placeholder="nama@gmail.com" required autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="loginPin">PIN Rahasia (6 Digit Angka)</label>
+              <input type="password" id="loginPin" class="form-control" placeholder="••••••" inputmode="numeric" maxlength="6" pattern="\d{6}" required autocomplete="current-password" />
+            </div>
+            <button type="submit" id="btnSubmitLogin" class="btn btn-primary btn-lg btn-full">
+              Masuk ke Meja Makan
+            </button>
+          </form>
+
+          <!-- Form Register -->
+          <form id="formRegister" class="hidden" onsubmit="event.preventDefault();">
+            <div class="form-group">
+              <label class="form-label" for="regName">Nama Panggilan / Tampilan</label>
+              <input type="text" id="regName" class="form-control" placeholder="Contoh: Budi" minlength="2" maxlength="50" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regEmail">Alamat Email</label>
+              <input type="email" id="regEmail" class="form-control" placeholder="nama@gmail.com" required autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regPin">Buat PIN (6 Digit Angka)</label>
+              <input type="password" id="regPin" class="form-control" placeholder="Contoh: 123456" inputmode="numeric" maxlength="6" pattern="\d{6}" required autocomplete="new-password" />
+              <div class="form-hint">PIN disimpan terenkripsi. Akun pertama otomatis mendapat peran Admin.</div>
+            </div>
+            <button type="submit" id="btnSubmitRegister" class="btn btn-dark btn-lg btn-full">
+              Buat Akun &amp; Mulai Belajar
+            </button>
+          </form>
+
+          <div class="auth-footer-note">
+            Jadwal makan otomatis reset setiap hari pukul <strong>00:00 JST</strong> (Waktu Jepang).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard "Meja Makan" -->
+    <section id="viewDashboard" class="hidden"></section>
+
+    <!-- Study View (Asagohan / Hirugohan / Bangohan) -->
+    <section id="viewStudy" class="session-wrap hidden"></section>
+
+    <!-- Deck Ngemil (Oyatsu) -->
+    <section id="viewNgemil" class="session-wrap hidden"></section>
+
+    <!-- Catatan Bunpou 24 Jam (文法) -->
+    <section id="viewBunpou" class="session-wrap hidden"></section>
+
+    <!-- Leaderboard XP (Peringkat) -->
+    <section id="viewLeaderboard" class="hidden"></section>
+
+    <!-- Admin Panel: Dapur Materi -->
+    <section id="viewAdmin" class="hidden"></section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobileBottomNav" class="mobile-bottom-nav hidden" aria-label="Navigasi Ponsel">
+    <div class="mobile-nav-grid">
+      <button type="button" class="mobile-nav-item active" id="mNavDashboard" data-action="nav-dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Meja Makan</span>
+      </button>
+      <button type="button" class="mobile-nav-item" id="mNavNgemil" data-action="nav-ngemil">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+        <span>Ngemil</span>
+      </button>
+      <button type="button" class="mobile-nav-item" id="mNavLeaderboard" data-action="nav-leaderboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <span>Peringkat</span>
+      </button>
+      <button type="button" class="mobile-nav-item" id="mNavMore" data-action="open-drawer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span>Lainnya</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Overflow Drawer -->
+  <div id="mobileDrawer" class="drawer-sheet hidden" data-action="close-drawer-backdrop">
+    <div class="drawer-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div>
+          <div style="font-weight:800; font-size:1rem;" id="drawerUserName">Pengguna</div>
+          <div style="font-size:0.78rem; color:var(--ink-secondary);" id="drawerUserEmail"></div>
+        </div>
+        <button type="button" class="icon-btn" data-action="close-drawer" aria-label="Tutup menu">Tutup</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="mobileLevelSelect">Filter Fokus Level JLPT</label>
+        <select id="mobileLevelSelect" class="form-control">
+          <option value="ALL">Semua Level (N5–N1)</option>
+          <option value="N5">Fokus Level N5</option>
+          <option value="N4">Fokus Level N4</option>
+          <option value="N3">Fokus Level N3</option>
+          <option value="N2">Fokus Level N2</option>
+          <option value="N1">Fokus Level N1</option>
+        </select>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+        <button type="button" class="btn btn-outline btn-full" data-action="nav-bunpou">Buka Catatan Bunpou (文法)</button>
+        <button type="button" id="mNavAdmin" class="btn btn-dark btn-full hidden" data-action="nav-admin">Buka Dapur Materi (Admin)</button>
+        <button type="button" class="btn btn-outline btn-full" data-action="refresh-data">Sinkronkan Data Google Sheets</button>
+        <button type="button" class="btn btn-ghost-danger btn-full" data-action="logout">Keluar Akun</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Modal Container -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" data-action="close-modal-backdrop">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div class="modal-title" id="modalTitle">Modal</div>
+        <button type="button" class="icon-btn" data-action="close-modal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <?!= include('js'); ?>
+</body>
+</html>
