@@ -372,8 +372,29 @@ function apiLogin(email, pin) {
     if (existing.accountStatus === 'Blocked') {
       return { ok: false, error: 'Akun Anda sedang dinonaktifkan oleh Admin. Hubungi Pengajar untuk akses kembali.' };
     }
+    var pinJustActivated = false;
     if (!existing.pinHash) {
-      return { ok: false, error: 'Akun ini terdaftar lewat Google Workspace tanpa PIN.' };
+      // Akun Google Workspace lama tanpa PIN (misal Admin): aktifkan 6-digit PIN pertama secara atomik
+      var pinLock = LockService.getScriptLock();
+      pinLock.waitLock(15000);
+      try {
+        var fresh = findUserByEmail_(cleanEmail);
+        if (!fresh) {
+          return { ok: false, error: 'Akun tidak ditemukan. Silakan daftar terlebih dahulu.' };
+        }
+        if (!fresh.pinHash) {
+          var activatedHash = hashPin_(cleanEmail, cleanPin);
+          var uSheet = ensureSheetReady_(SHEET_NAMES.USERS);
+          uSheet.getRange(fresh.rowIndex, COL_USERS.PIN_HASH + 1).setValue(activatedHash);
+          SpreadsheetApp.flush();
+          existing.pinHash = activatedHash;
+          pinJustActivated = true;
+        } else {
+          existing.pinHash = fresh.pinHash;
+        }
+      } finally {
+        pinLock.releaseLock();
+      }
     }
 
     if (hashPin_(cleanEmail, cleanPin) !== existing.pinHash) {
@@ -387,7 +408,8 @@ function apiLogin(email, pin) {
       ok: true,
       token: token,
       user: pubUser,
-      dashboard: dashboard
+      dashboard: dashboard,
+      message: pinJustActivated ? 'PIN 6 digit berhasil diaktifkan untuk akun Anda!' : ''
     };
   } catch (err) {
     return { ok: false, error: err.message || 'Gagal masuk ke sistem.' };

@@ -24,18 +24,26 @@ function getJstClockInfo_() {
   var h = parseInt(Utilities.formatDate(now, APP_TIMEZONE, 'H'), 10);
   var m = parseInt(Utilities.formatDate(now, APP_TIMEZONE, 'm'), 10);
   var s = parseInt(Utilities.formatDate(now, APP_TIMEZONE, 's'), 10);
+  if (isNaN(h)) h = 0;
+  if (isNaN(m)) m = 0;
+  if (isNaN(s)) s = 0;
+  // Hari belajar dimulai 05:00 JST; pukul 00:00-04:59 JST adalah lanjutan sesi malam (jam efektif 24..28)
+  var effectiveHour = (h < STUDY_DAY_RESET_HOUR_JST) ? (h + 24) : h;
   var elapsedSec = h * 3600 + m * 60 + s;
+  var effectiveElapsedSec = effectiveHour * 3600 + m * 60 + s;
   return {
     hhmm: hhmm,
     hour: h,
-    elapsedSec: elapsedSec
+    effectiveHour: effectiveHour,
+    elapsedSec: elapsedSec,
+    effectiveElapsedSec: effectiveElapsedSec
   };
 }
 
 function getSecondsUntilHourJST_(targetHour, clockInfo) {
   var c = clockInfo || getJstClockInfo_();
   var targetSec = targetHour * 3600;
-  return Math.max(0, targetSec - c.elapsedSec);
+  return Math.max(0, targetSec - c.effectiveElapsedSec);
 }
 
 var XP_REWARDS = {
@@ -353,15 +361,18 @@ function computeAutoSrs_(itemType, currentProg, isCorrect, responseTimeMs, wasRe
 /**
  * Mengambil status DailyLog hari ini, kemarin (untuk Streak), dan total XP kumulatif.
  */
-function getUserDailySummary_(email) {
+function getUserDailySummary_(email, lastCompletedDayDate) {
   var rows = getSheetRowsDisplay_(SHEET_NAMES.DAILYLOG);
   var cleanEmail = String(email).toLowerCase().trim();
-  var todayJST = getTodayJST_();
-  var yesterdayJST = getYesterdayJST_();
+  var todayJST = getStudyDateJST_();
+  var yesterdayJST = addDaysJST_(todayJST, -1);
+  var lastDoneDayDate = String(lastCompletedDayDate || '').trim();
 
   var todayLog = null;
   var yesterdayStreak = 0;
   var totalLifetimeXP = 0;
+  var activeDayAsaDone = false;
+  var activeDayHiruDone = false;
 
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i];
@@ -369,16 +380,25 @@ function getUserDailySummary_(email) {
 
     var tgl = String(r[COL_DAILYLOG.TANGGAL] || '').trim();
     var xp = parseInt(r[COL_DAILYLOG.TOTAL_XP], 10) || 0;
+    var rowAsa = parseBoolStr_(r[COL_DAILYLOG.ASAGOHAN]);
+    var rowHiru = parseBoolStr_(r[COL_DAILYLOG.HIRUGOHAN]);
+    var rowBan = parseBoolStr_(r[COL_DAILYLOG.BANGOHAN]);
     totalLifetimeXP += xp;
+
+    // Pertahankan porsi yang sudah tuntas pada CurrentDay yang belum lulus Bangohan
+    if ((!lastDoneDayDate || tgl > lastDoneDayDate) && !rowBan) {
+      if (rowAsa) activeDayAsaDone = true;
+      if (rowHiru) activeDayHiruDone = true;
+    }
 
     if (tgl === todayJST) {
       todayLog = {
         rowIndex: i + 2,
         logId: r[COL_DAILYLOG.LOG_ID],
         tanggal: tgl,
-        asagohanDone: parseBoolStr_(r[COL_DAILYLOG.ASAGOHAN]),
-        hirugohanDone: parseBoolStr_(r[COL_DAILYLOG.HIRUGOHAN]),
-        bangohanDone: parseBoolStr_(r[COL_DAILYLOG.BANGOHAN]),
+        asagohanDone: rowAsa,
+        hirugohanDone: rowHiru,
+        bangohanDone: rowBan,
         todayXP: xp,
         streak: parseInt(r[COL_DAILYLOG.STREAK], 10) || 0,
         hirugohanScore: parseInt(r[COL_DAILYLOG.HIRUGOHAN_SCORE], 10) || 0,
@@ -386,29 +406,32 @@ function getUserDailySummary_(email) {
         studyMinutes: parseInt(r[COL_DAILYLOG.STUDY_MINUTES], 10) || 0
       };
     } else if (tgl === yesterdayJST) {
-      if (parseBoolStr_(r[COL_DAILYLOG.BANGOHAN])) {
+      if (rowBan) {
         yesterdayStreak = parseInt(r[COL_DAILYLOG.STREAK], 10) || 0;
       }
     }
   }
 
   var activeStreak = (todayLog && todayLog.bangohanDone) ? todayLog.streak : yesterdayStreak;
+  var safeToday = todayLog || {
+    rowIndex: -1,
+    logId: '',
+    tanggal: todayJST,
+    asagohanDone: false,
+    hirugohanDone: false,
+    bangohanDone: false,
+    todayXP: 0,
+    streak: activeStreak,
+    hirugohanScore: 0,
+    bangohanScore: 0,
+    studyMinutes: 0
+  };
   return {
     todayJST: todayJST,
     yesterdayJST: yesterdayJST,
-    todayLog: todayLog || {
-      rowIndex: -1,
-      logId: '',
-      tanggal: todayJST,
-      asagohanDone: false,
-      hirugohanDone: false,
-      bangohanDone: false,
-      todayXP: 0,
-      streak: activeStreak,
-      hirugohanScore: 0,
-      bangohanScore: 0,
-      studyMinutes: 0
-    },
+    todayLog: safeToday,
+    activeDayAsaDone: safeToday.asagohanDone || activeDayAsaDone,
+    activeDayHiruDone: safeToday.hirugohanDone || activeDayHiruDone,
     yesterdayStreak: yesterdayStreak,
     activeStreak: activeStreak,
     totalLifetimeXP: totalLifetimeXP
@@ -416,19 +439,21 @@ function getUserDailySummary_(email) {
 }
 
 /**
- * Membaca SessionState cicilan Asagohan (Makan Pagi) milik pengguna untuk hari & DayNumber tertentu.
+ * Membaca SessionState cicilan Asagohan (Makan Pagi) milik pengguna untuk DayNumber tertentu.
+ * Memprioritaskan tanggal hari belajar aktif, lalu fallback ke cicilan terakhir pada Day yang sama
+ * agar progres yang sedang dikerjakan tidak hilang saat berganti tanggal.
  */
 function getSessionStateForUser_(email, todayJST, dayNum) {
   var rows = getSheetRowsDisplay_(SHEET_NAMES.SESSIONSTATE);
   var cleanEmail = String(email).toLowerCase().trim();
+  var fallbackMatch = null;
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i];
     if (
       String(r[COL_SESSION.EMAIL] || '').toLowerCase().trim() === cleanEmail &&
-      String(r[COL_SESSION.TANGGAL] || '').trim() === todayJST &&
       parseDayNum_(r[COL_SESSION.DAY_NUM]) === dayNum
     ) {
-      return {
+      var parsedState = {
         rowIndex: i + 2,
         stateId: r[COL_SESSION.STATE_ID],
         phase: String(r[COL_SESSION.PHASE] || 'flashcard').trim(),
@@ -437,8 +462,13 @@ function getSessionStateForUser_(email, todayJST, dayNum) {
         omoriEnabled: parseBoolStr_(r[COL_SESSION.OMORI_ENABLED]),
         omoriDoneKeys: safeJsonParseArray_(r[COL_SESSION.OMORI_DONE])
       };
+      if (String(r[COL_SESSION.TANGGAL] || '').trim() === todayJST) {
+        return parsedState;
+      }
+      fallbackMatch = parsedState;
     }
   }
+  if (fallbackMatch) return fallbackMatch;
   return {
     rowIndex: -1,
     stateId: '',
@@ -823,19 +853,12 @@ function interleaveEveryFourth_(primaryQuestions, interleavedQuestions) {
  * Menyusun data lengkap Dashboard "Meja Makan" v2.0 (termasuk Peta Hari Day 1..N & Status Cicilan Makan Pagi)
  */
 function buildDashboardPayload_(user, requestedViewDay) {
-  var todayJST = getTodayJST_();
+  var todayJST = getStudyDateJST_();
+  var isAdmin = (user && user.role === 'Admin');
   var targetLevel = user.targetLevel || 'ALL';
   var currentDay = user.currentDay || 1;
-  var selectedDay = currentDay;
-  if (requestedViewDay !== undefined && requestedViewDay !== null && requestedViewDay !== '') {
-    var parsedView = parseDayNum_(requestedViewDay);
-    if (parsedView >= 1 && parsedView <= currentDay) {
-      selectedDay = parsedView;
-    }
-  }
-  var isReviewDay = (selectedDay < currentDay);
   var progressMap = buildUserProgressMap_(user.email);
-  var daily = getUserDailySummary_(user.email);
+  var daily = getUserDailySummary_(user.email, user.lastCompletedDayDate);
   var allKotoba = loadAllKotoba_();
   var allBunpou = loadAllBunpou_();
 
@@ -861,12 +884,25 @@ function buildDashboardPayload_(user, requestedViewDay) {
     dayCounts[dB].bunpou++;
   }
 
+  var selectedDay = currentDay;
+  if (requestedViewDay !== undefined && requestedViewDay !== null && requestedViewDay !== '') {
+    var parsedView = parseDayNum_(requestedViewDay);
+    var maxSelectable = isAdmin ? maxDay : currentDay;
+    if (parsedView >= 1 && parsedView <= maxSelectable) {
+      selectedDay = parsedView;
+    }
+  }
+  var isReviewDay = (selectedDay < currentDay) || (isAdmin && selectedDay !== currentDay);
+
   var curriculumDays = [];
   for (var d = 1; d <= maxDay; d++) {
     var dc = dayCounts[d] || { kotoba: 0, bunpou: 0 };
+    var dStatus = (d < currentDay)
+      ? 'completed'
+      : ((d === currentDay) ? 'active' : (isAdmin ? 'admin_open' : 'locked'));
     curriculumDays.push({
       dayNumber: d,
-      status: (d < currentDay) ? 'completed' : ((d === currentDay) ? 'active' : 'locked'),
+      status: dStatus,
       kotobaCount: dc.kotoba,
       bunpouCount: dc.bunpou
     });
@@ -890,8 +926,8 @@ function buildDashboardPayload_(user, requestedViewDay) {
   var leftoversPreview = buildLeftoversQuestions_(todayJST, allKotoba, progressMap, targetLevel);
   var sess = getSessionStateForUser_(user.email, todayJST, selectedDay);
 
-  var asaDone = isReviewDay ? true : daily.todayLog.asagohanDone;
-  var hiruDone = isReviewDay ? true : daily.todayLog.hirugohanDone;
+  var asaDone = isReviewDay ? true : daily.activeDayAsaDone;
+  var hiruDone = isReviewDay ? true : daily.activeDayHiruDone;
   var banDone = isReviewDay ? true : daily.todayLog.bangohanDone;
   var jstClock = getJstClockInfo_();
 
@@ -929,22 +965,34 @@ function buildDashboardPayload_(user, requestedViewDay) {
   var bunpouUnlockedCount = 0;
   for (var bu = 0; bu < allBunpou.length; bu++) {
     var bItem = allBunpou[bu];
-    if (bItem.dayNumber <= currentDay && (targetLevel === 'ALL' || bItem.level === targetLevel)) {
+    if ((isAdmin || bItem.dayNumber <= currentDay) && (targetLevel === 'ALL' || bItem.level === targetLevel)) {
       bunpouUnlockedCount++;
     }
   }
 
-  // Hitung status Gating Waktu + Urutan (05:00 / 12:00 / 18:00 JST)
-  var asaStatus = asaDone ? 'done' : (jstClock.hour >= MEAL_OPEN_HOURS.ASAGOHAN ? 'available' : 'locked');
-  var asaLockReason = (asaStatus === 'locked') ? 'need_time' : '';
+  // Hitung status Gating Waktu + Urutan (Hari belajar mulai 05:00 JST; 00:00-04:59 JST = sesi malam efektif 24..28)
+  // Khusus Admin: semua porsi selalu terbuka bebas untuk inspeksi & uji materi.
+  var asaStatus = 'locked';
+  var asaLockReason = '';
+  if (isAdmin) {
+    asaStatus = (!isReviewDay && asaDone) ? 'done' : 'available';
+  } else if (asaDone) {
+    asaStatus = 'done';
+  } else if (jstClock.effectiveHour >= MEAL_OPEN_HOURS.ASAGOHAN) {
+    asaStatus = 'available';
+  } else {
+    asaLockReason = 'need_time';
+  }
 
   var hiruStatus = 'locked';
   var hiruLockReason = '';
-  if (hiruDone) {
+  if (isAdmin) {
+    hiruStatus = (!isReviewDay && hiruDone) ? 'done' : 'available';
+  } else if (hiruDone) {
     hiruStatus = 'done';
   } else if (!asaDone) {
     hiruLockReason = 'need_meal';
-  } else if (jstClock.hour < MEAL_OPEN_HOURS.HIRUGOHAN) {
+  } else if (jstClock.effectiveHour < MEAL_OPEN_HOURS.HIRUGOHAN) {
     hiruLockReason = 'need_time';
   } else {
     hiruStatus = 'available';
@@ -952,11 +1000,13 @@ function buildDashboardPayload_(user, requestedViewDay) {
 
   var banStatus = 'locked';
   var banLockReason = '';
-  if (banDone) {
+  if (isAdmin) {
+    banStatus = (!isReviewDay && banDone) ? 'done' : 'available';
+  } else if (banDone) {
     banStatus = 'done';
   } else if (!hiruDone) {
     banLockReason = 'need_meal';
-  } else if (jstClock.hour < MEAL_OPEN_HOURS.BANGOHAN) {
+  } else if (jstClock.effectiveHour < MEAL_OPEN_HOURS.BANGOHAN) {
     banLockReason = 'need_time';
   } else {
     banStatus = 'available';
@@ -978,11 +1028,12 @@ function buildDashboardPayload_(user, requestedViewDay) {
     todayJST: todayJST,
     jstTimeStr: jstClock.hhmm,
     currentHourJST: jstClock.hour,
-    secondsUntilReset: getSecondsUntilMidnightJST_(),
+    secondsUntilReset: getSecondsUntilStudyResetJST_(),
     targetLevel: targetLevel,
     currentDay: currentDay,
     selectedDay: selectedDay,
     isReviewDay: isReviewDay,
+    isAdminFreeAccess: isAdmin,
     maxIntervalDays: MAX_INTERVAL_DAYS,
     curriculumDays: curriculumDays,
     streak: daily.activeStreak,
@@ -1046,6 +1097,9 @@ function buildDashboardPayload_(user, requestedViewDay) {
 function resolveAllowedDay_(user, requestedDay) {
   var currentDay = user.currentDay || 1;
   var dayNum = requestedDay ? parseDayNum_(requestedDay) : currentDay;
+  if (user && user.role === 'Admin') {
+    return dayNum;
+  }
   if (dayNum > currentDay) {
     throw new Error('Akses ditolak! Day ' + dayNum + ' masih terkunci. Selesaikan evaluasi Day ' + currentDay + ' terlebih dahulu.');
   }
@@ -1058,13 +1112,14 @@ function resolveAllowedDay_(user, requestedDay) {
 function apiStartAsagohan(clientToken, requestedDay) {
   try {
     var session = requireAuth_(clientToken);
+    var isAdmin = (session.user.role === 'Admin');
     var dayNum = resolveAllowedDay_(session.user, requestedDay);
-    var isReviewDay = (dayNum < (session.user.currentDay || 1));
+    var isReviewDay = (dayNum < (session.user.currentDay || 1)) || (isAdmin && dayNum !== (session.user.currentDay || 1));
     var jstClock = getJstClockInfo_();
-    if (!isReviewDay && jstClock.hour < MEAL_OPEN_HOURS.ASAGOHAN) {
+    if (!isAdmin && !isReviewDay && jstClock.effectiveHour < MEAL_OPEN_HOURS.ASAGOHAN) {
       return { ok: false, error: 'Asagohan (Makan Pagi) dibuka mulai pukul 05:00 JST. Sekarang pukul ' + jstClock.hhmm + ' JST.' };
     }
-    var todayJST = getTodayJST_();
+    var todayJST = getStudyDateJST_();
     var allKotoba = loadAllKotoba_();
     var dayKotoba = getDayKotobaList_(allKotoba, dayNum, session.user.targetLevel || 'ALL');
     var progressMap = buildUserProgressMap_(session.user.email);
@@ -1224,9 +1279,10 @@ function applyAutoReviewBatchLocked_(email, batchReviews, todayJST, nowJST) {
 function apiSaveAsagohanCheckpoint(clientToken, payload) {
   try {
     var session = requireAuth_(clientToken);
-    var todayJST = getTodayJST_();
+    var isAdmin = (session.user.role === 'Admin');
+    var todayJST = getStudyDateJST_();
     if (!payload || payload.sessionDate !== todayJST) {
-      return { ok: false, dateRolledOver: true, error: 'Hari sudah berganti (00:00 JST). Silakan segarkan Meja Makan.' };
+      return { ok: false, dateRolledOver: true, error: 'Hari belajar sudah berganti (05:00 JST). Silakan segarkan Meja Makan.' };
     }
 
     var dayNum = resolveAllowedDay_(session.user, payload.dayNumber);
@@ -1265,11 +1321,11 @@ function apiSaveAsagohanCheckpoint(clientToken, payload) {
       }
 
       // 3. Jika Makan Pagi tuntas (khusus Day aktif) atau ada akumulasi durasi belajar, catat di DailyLog (12 kolom)
-      var isReviewDay = (dayNum < (session.user.currentDay || 1));
+      var isReviewDay = (dayNum < (session.user.currentDay || 1)) || (isAdmin && dayNum !== (session.user.currentDay || 1));
       var shouldMarkDone = Boolean(payload.markAsagohanDone) && !isReviewDay;
       var elapsedMins = Math.max(0, Math.min(180, parseInt(payload.elapsedMinutes, 10) || 0));
       if (shouldMarkDone || elapsedMins > 0) {
-        var daily = getUserDailySummary_(session.user.email);
+        var daily = getUserDailySummary_(session.user.email, session.user.lastCompletedDayDate);
         var logSheet = ensureSheetReady_(SHEET_NAMES.DAILYLOG);
         var asaDone = daily.todayLog.asagohanDone;
         var hiruDone = daily.todayLog.hirugohanDone;
@@ -1329,14 +1385,15 @@ function apiSaveAsagohanCheckpoint(clientToken, payload) {
 function apiStartHirugohan(clientToken, requestedDay) {
   try {
     var session = requireAuth_(clientToken);
+    var isAdmin = (session.user.role === 'Admin');
     var dayNum = resolveAllowedDay_(session.user, requestedDay);
-    var isReviewDay = (dayNum < (session.user.currentDay || 1));
-    var daily = getUserDailySummary_(session.user.email);
-    if (!isReviewDay && !daily.todayLog.asagohanDone) {
+    var isReviewDay = (dayNum < (session.user.currentDay || 1)) || (isAdmin && dayNum !== (session.user.currentDay || 1));
+    var daily = getUserDailySummary_(session.user.email, session.user.lastCompletedDayDate);
+    if (!isAdmin && !isReviewDay && !daily.activeDayAsaDone) {
       return { ok: false, error: 'Modul pelajaran baru terkunci! Tuntaskan Makan Pagi (Asagohan) terlebih dahulu.' };
     }
     var jstClock = getJstClockInfo_();
-    if (!isReviewDay && jstClock.hour < MEAL_OPEN_HOURS.HIRUGOHAN) {
+    if (!isAdmin && !isReviewDay && !daily.activeDayHiruDone && jstClock.effectiveHour < MEAL_OPEN_HOURS.HIRUGOHAN) {
       return { ok: false, error: 'Hirugohan dibuka mulai pukul 12:00 JST. Sekarang pukul ' + jstClock.hhmm + ' JST — sambil menunggu, Anda bisa buka Deck Ngemil!' };
     }
 
@@ -1408,13 +1465,14 @@ function apiStartHirugohan(clientToken, requestedDay) {
 function apiSubmitHirugohan(clientToken, payload) {
   try {
     var session = requireAuth_(clientToken);
-    var todayJST = getTodayJST_();
+    var isAdmin = (session.user.role === 'Admin');
+    var todayJST = getStudyDateJST_();
     if (!payload || payload.sessionDate !== todayJST) {
-      return { ok: false, dateRolledOver: true, error: 'Hari sudah berganti (00:00 JST). Silakan segarkan Meja Makan.' };
+      return { ok: false, dateRolledOver: true, error: 'Hari belajar sudah berganti (05:00 JST). Silakan segarkan Meja Makan.' };
     }
 
     var dayNum = resolveAllowedDay_(session.user, payload.dayNumber);
-    var isReviewDay = (dayNum < (session.user.currentDay || 1));
+    var isReviewDay = (dayNum < (session.user.currentDay || 1)) || (isAdmin && dayNum !== (session.user.currentDay || 1));
     var scorePercent = Math.max(0, Math.min(100, parseInt(payload.scorePercent, 10) || 0));
     var passed = scorePercent >= BANGOHAN_MIN_SCORE;
 
@@ -1422,11 +1480,11 @@ function apiSubmitHirugohan(clientToken, payload) {
     lock.waitLock(15000);
     var xpAwarded = 0;
     try {
-      var daily = getUserDailySummary_(session.user.email);
-      if (!isReviewDay && !daily.todayLog.asagohanDone) {
+      var daily = getUserDailySummary_(session.user.email, session.user.lastCompletedDayDate);
+      if (!isAdmin && !isReviewDay && !daily.activeDayAsaDone) {
         return { ok: false, error: 'Makan Pagi (Asagohan) belum tuntas.' };
       }
-      if (!isReviewDay && getJstClockInfo_().hour < MEAL_OPEN_HOURS.HIRUGOHAN) {
+      if (!isAdmin && !isReviewDay && !daily.activeDayHiruDone && getJstClockInfo_().effectiveHour < MEAL_OPEN_HOURS.HIRUGOHAN) {
         return { ok: false, error: 'Hirugohan baru dibuka pukul 12:00 JST.' };
       }
       var now = getNowJST_();
@@ -1502,14 +1560,15 @@ function apiSubmitHirugohan(clientToken, payload) {
 function apiStartBangohan(clientToken, requestedDay) {
   try {
     var session = requireAuth_(clientToken);
+    var isAdmin = (session.user.role === 'Admin');
     var dayNum = resolveAllowedDay_(session.user, requestedDay);
-    var isReviewDay = (dayNum < (session.user.currentDay || 1));
-    var daily = getUserDailySummary_(session.user.email);
-    if (!isReviewDay && !daily.todayLog.hirugohanDone) {
+    var isReviewDay = (dayNum < (session.user.currentDay || 1)) || (isAdmin && dayNum !== (session.user.currentDay || 1));
+    var daily = getUserDailySummary_(session.user.email, session.user.lastCompletedDayDate);
+    if (!isAdmin && !isReviewDay && !daily.activeDayHiruDone) {
       return { ok: false, error: 'Bangohan masih terkunci! Lulus Hirugohan (>= 80%) terlebih dahulu.' };
     }
     var jstClock = getJstClockInfo_();
-    if (!isReviewDay && jstClock.hour < MEAL_OPEN_HOURS.BANGOHAN) {
+    if (!isAdmin && !isReviewDay && jstClock.effectiveHour < MEAL_OPEN_HOURS.BANGOHAN) {
       return { ok: false, error: 'Bangohan dibuka mulai pukul 18:00 JST. Sekarang pukul ' + jstClock.hhmm + ' JST — sambil menunggu, Anda bisa buka Deck Ngemil!' };
     }
 
@@ -1573,13 +1632,14 @@ function apiStartBangohan(clientToken, requestedDay) {
 function apiSubmitBangohan(clientToken, payload) {
   try {
     var session = requireAuth_(clientToken);
-    var todayJST = getTodayJST_();
+    var isAdmin = (session.user.role === 'Admin');
+    var todayJST = getStudyDateJST_();
     if (!payload || payload.sessionDate !== todayJST) {
-      return { ok: false, dateRolledOver: true, error: 'Hari sudah berganti (00:00 JST). Silakan kembali ke Meja Makan.' };
+      return { ok: false, dateRolledOver: true, error: 'Hari belajar sudah berganti (05:00 JST). Silakan kembali ke Meja Makan.' };
     }
 
     var dayNum = resolveAllowedDay_(session.user, payload.dayNumber);
-    var isReviewDay = (dayNum < (session.user.currentDay || 1));
+    var isReviewDay = (dayNum < (session.user.currentDay || 1)) || (isAdmin && dayNum !== (session.user.currentDay || 1));
     var scorePercent = Math.max(0, Math.min(100, parseInt(payload.scorePercent, 10) || 0));
     var passed = scorePercent >= BANGOHAN_MIN_SCORE;
 
@@ -1592,11 +1652,11 @@ function apiSubmitBangohan(clientToken, payload) {
     var siangScore = 0;
 
     try {
-      var daily = getUserDailySummary_(session.user.email);
-      if (!isReviewDay && !daily.todayLog.hirugohanDone) {
+      var daily = getUserDailySummary_(session.user.email, session.user.lastCompletedDayDate);
+      if (!isAdmin && !isReviewDay && !daily.activeDayHiruDone) {
         return { ok: false, error: 'Bangohan belum terbuka. Lulus Hirugohan dulu.' };
       }
-      if (!isReviewDay && getJstClockInfo_().hour < MEAL_OPEN_HOURS.BANGOHAN) {
+      if (!isAdmin && !isReviewDay && getJstClockInfo_().effectiveHour < MEAL_OPEN_HOURS.BANGOHAN) {
         return { ok: false, error: 'Bangohan baru dibuka pukul 18:00 JST.' };
       }
 
@@ -2189,25 +2249,34 @@ function apiUpdateJlptDate(clientToken, dateStr) {
 function apiGetBunpouNotes(clientToken, requestedDay) {
   try {
     var session = requireAuth_(clientToken);
+    var isAdmin = (session.user.role === 'Admin');
     var currentDay = session.user.currentDay || 1;
     var targetLevel = session.user.targetLevel || 'ALL';
-    var filterDay = 0; // 0 = Semua Day Terbuka (1..currentDay)
+    var filterDay = 0; // 0 = Semua Day Terbuka
+
+    var allBunpou = loadAllBunpou_();
+    var maxAllowedDay = currentDay;
+    if (isAdmin) {
+      for (var md = 0; md < allBunpou.length; md++) {
+        if (targetLevel !== 'ALL' && allBunpou[md].level !== targetLevel) continue;
+        if (allBunpou[md].dayNumber > maxAllowedDay) maxAllowedDay = allBunpou[md].dayNumber;
+      }
+    }
 
     if (requestedDay !== undefined && requestedDay !== null && String(requestedDay).toUpperCase() !== 'ALL' && requestedDay !== 0 && requestedDay !== '0') {
       var parsed = parseDayNum_(requestedDay);
-      if (parsed > currentDay) {
+      if (!isAdmin && parsed > currentDay) {
         return { ok: false, error: 'Catatan Bunpou Day ' + parsed + ' masih terkunci! Lulus evaluasi Day ' + currentDay + ' terlebih dahulu.' };
       }
       filterDay = parsed;
     }
 
-    var allBunpou = loadAllBunpou_();
     var progressMap = buildUserProgressMap_(session.user.email);
 
     var unlockedAll = [];
     for (var i = 0; i < allBunpou.length; i++) {
       var b = allBunpou[i];
-      if (b.dayNumber > currentDay) continue;
+      if (!isAdmin && b.dayNumber > currentDay) continue;
       if (targetLevel !== 'ALL' && b.level !== targetLevel) continue;
       unlockedAll.push(b);
     }
@@ -2239,7 +2308,7 @@ function apiGetBunpouNotes(clientToken, requestedDay) {
     });
 
     var availableDays = [];
-    for (var d = 1; d <= currentDay; d++) {
+    for (var d = 1; d <= maxAllowedDay; d++) {
       availableDays.push({
         dayNumber: d,
         count: dayCountMap[d] || 0
@@ -2249,6 +2318,7 @@ function apiGetBunpouNotes(clientToken, requestedDay) {
     return {
       ok: true,
       currentDay: currentDay,
+      isAdminFreeAccess: isAdmin,
       filterDay: filterDay,
       totalUnlocked: unlockedAll.length,
       availableDays: availableDays,

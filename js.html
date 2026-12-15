@@ -401,8 +401,48 @@
     calendar: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
     pepper: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c.5 2 2 3 4 3"/><path d="M16 7c3 2.5 3.5 7.5 1 11.5C15 21.5 11.5 22 9 21c-2.5-1-4-3.5-3.5-6.5.5-3.5 3-6.5 6.5-7.5 1.5-.4 3-.4 4 0z"/></svg>',
     book: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
-    flip: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>'
+    flip: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>',
+    moon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    sun: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
   };
+
+  /* ==================== MODE GELAP / TERANG (SUMI & URUSHI BENTO) ==================== */
+  function getSavedTheme() {
+    try {
+      return localStorage.getItem('nt_theme') === 'dark' ? 'dark' : 'light';
+    } catch (e) {
+      return 'light';
+    }
+  }
+
+  function applyTheme(theme, persist) {
+    var isDark = (theme === 'dark');
+    if (document.documentElement) {
+      if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+      else document.documentElement.removeAttribute('data-theme');
+    }
+    var mc = document.getElementById('metaThemeColor');
+    if (mc) mc.setAttribute('content', isDark ? '#121413' : '#FAF8F5');
+    if (persist) {
+      try { localStorage.setItem('nt_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+    var iconHtml = isDark ? ICONS.sun : ICONS.moon;
+    var labelTxt = isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap';
+    var slots = document.querySelectorAll('.theme-icon-slot');
+    for (var i = 0; i < slots.length; i++) {
+      slots[i].innerHTML = iconHtml;
+    }
+    var lbls = document.querySelectorAll('.theme-label-slot');
+    for (var j = 0; j < lbls.length; j++) {
+      lbls[j].textContent = labelTxt;
+    }
+  }
+
+  function toggleTheme() {
+    var next = (getSavedTheme() === 'dark') ? 'light' : 'dark';
+    applyTheme(next, true);
+    showToast(next === 'dark' ? 'Mode Gelap aktif.' : 'Mode Terang aktif.', 'info');
+  }
 
   /* ==================== NAVIGASI VIEW ==================== */
   function switchView(viewName) {
@@ -488,6 +528,7 @@
 
   /* ==================== BOOTSTRAP & AUTH ==================== */
   function initApp() {
+    applyTheme(getSavedTheme(), false);
     if (!hasGasRuntime()) {
       switchView('preview');
       return;
@@ -543,7 +584,7 @@
       updateHeaderUserUI();
       renderDashboard();
       switchView('dashboard');
-      showToast('Selamat datang kembali, ' + APP.user.displayName + '!', 'success');
+      showToast(res.message || ('Selamat datang kembali, ' + APP.user.displayName + '!'), 'success');
     }, function () {
       btn.disabled = false;
       btn.textContent = 'Masuk ke Meja Makan';
@@ -683,7 +724,10 @@
       if (res.dashboard && res.dashboard.calendar) APP.calendar.data = res.dashboard.calendar;
       renderDashboard();
       if (res.dashboard && res.dashboard.isReviewDay) {
-        showToast('Mode Review Day ' + res.dashboard.selectedDay + ' aktif (bebas latihan ulang kapan saja).', 'success');
+        var isAdmFuture = Boolean(res.dashboard.isAdminFreeAccess && res.dashboard.selectedDay > res.dashboard.currentDay);
+        showToast(isAdmFuture
+          ? ('Mode Bebas Admin — Membuka Day ' + res.dashboard.selectedDay + ' untuk uji/tinjau materi.')
+          : ('Mode Review Day ' + res.dashboard.selectedDay + ' aktif (bebas latihan ulang kapan saja).'), 'success');
       }
     });
   }
@@ -699,13 +743,15 @@
     var hiru = d.meals.hirugohan;
     var ban = d.meals.bangohan;
 
-    // Peta Kurikulum Hari (Day 1..N — Day Lulus bisa diklik untuk Review, Day Masa Depan Terkunci)
+    // Peta Kurikulum Hari (Day 1..N — Admin bebas klik semua Day; Siswa bisa klik Day Lulus & Aktif)
     var dayPillsHtml = '';
     var days = d.curriculumDays || [];
     for (var i = 0; i < days.length; i++) {
       var dy = days[i];
       var icon = (dy.status === 'completed') ? ICONS.check : ((dy.status === 'locked') ? ICONS.lock : ICONS.play);
-      var lbl = (dy.status === 'completed') ? 'Lulus' : ((dy.status === 'locked') ? 'Terkunci' : 'Aktif');
+      var lbl = (dy.status === 'completed')
+        ? 'Lulus'
+        : ((dy.status === 'locked') ? 'Terkunci' : ((dy.status === 'admin_open') ? 'Bebas' : 'Aktif'));
       var selStyle = (dy.dayNumber === viewDay) ? ' style="box-shadow:0 0 0 2px var(--ink-primary);"' : '';
       dayPillsHtml += '' +
         '<button type="button" class="day-pill ' + dy.status + '" data-action="click-day-pill" data-day="' + dy.dayNumber + '" data-status="' + dy.status + '"' + selStyle + '>' +
@@ -753,9 +799,10 @@
       banBtnHtml = '<button type="button" class="btn btn-dark btn-full" data-action="start-bangohan">' + ICONS.play + ' Mulai Evaluasi Malam</button>';
     }
 
+    var isAdminPreview = Boolean(d.isAdminFreeAccess && viewDay > d.currentDay);
     var reviewBannerHtml = isReview
-      ? '<div class="banner-box success" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">' +
-          '<div><strong>Mode Review Day ' + escapeHtml(viewDay) + ' (Sudah Lulus)</strong> &mdash; Semua porsi bebas diulang kapan saja tanpa mengubah progres Day ' + escapeHtml(d.currentDay) + '.</div>' +
+      ? '<div class="banner-box ' + (isAdminPreview ? 'info' : 'success') + '" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">' +
+          '<div><strong>' + (isAdminPreview ? ('Mode Bebas Admin &mdash; Day ' + escapeHtml(viewDay)) : ('Mode Review Day ' + escapeHtml(viewDay) + ' (Sudah Lulus)')) + '</strong> &mdash; Semua porsi terbuka 24 jam tanpa mengubah progres Day ' + escapeHtml(d.currentDay) + '.</div>' +
           '<button type="button" class="btn btn-dark btn-sm" data-action="back-to-active-day">Kembali ke Day Aktif (Day ' + escapeHtml(d.currentDay) + ')</button>' +
         '</div>'
       : '';
@@ -4362,11 +4409,14 @@
       closeModal();
     } else if (action === 'close-modal-backdrop') {
       if (e.target === el) closeModal();
+    } else if (action === 'toggle-theme') {
+      toggleTheme();
     } else if (action === 'click-day-pill') {
       var st = el.getAttribute('data-status');
       var dy = parseInt(el.getAttribute('data-day'), 10) || 1;
       var curD = (APP.cache.dashboard && APP.cache.dashboard.currentDay) || 1;
-      if (st === 'locked' || dy > curD) {
+      var isAdmU = Boolean(APP.user && APP.user.role === 'Admin');
+      if (!isAdmU && (st === 'locked' || dy > curD)) {
         showToast('Day ' + dy + ' masih terkunci! Anda wajib lulus evaluasi Day ' + curD + ' terlebih dahulu.', 'error');
       } else {
         switchDashboardDay(dy);

@@ -3,10 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#FAF8F5" />
+  <meta name="theme-color" id="metaThemeColor" content="#FAF8F5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Nihongo Tabemasu" />
   <title>Nihongo Tabemasu — 日本語食べます</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('nt_theme');
+        if (t === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          var mc = document.getElementById('metaThemeColor');
+          if (mc) mc.setAttribute('content', '#121413');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -72,6 +84,10 @@
           <option value="N1">Level: N1</option>
         </select>
 
+        <button type="button" class="icon-btn theme-toggle-btn" id="btnThemeTopbar" data-action="toggle-theme" title="Ganti Mode Gelap / Terang" aria-label="Ganti Mode Gelap / Terang">
+          <span class="theme-icon-slot"></span>
+        </button>
+
         <button type="button" class="icon-btn" id="btnRefreshData" data-action="refresh-data" title="Sinkronkan ulang dari Google Sheets">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           <span class="desktop-only">Refresh</span>
@@ -101,7 +117,10 @@
 
     <!-- Vercel Hybrid Backend Connector (tampil jika dibuka di luar GAS dan URL API belum diset) -->
     <section id="viewPreviewNotice" class="auth-wrap hidden">
-      <div class="auth-card">
+      <div class="auth-card" style="position:relative;">
+        <button type="button" class="icon-btn theme-toggle-btn auth-theme-btn" id="btnThemeAuth" data-action="toggle-theme" title="Ganti Mode Gelap / Terang" aria-label="Ganti Mode Gelap / Terang">
+          <span class="theme-icon-slot"></span>
+        </button>
         <div class="auth-noren">
           <div class="auth-noren-icon" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -135,7 +154,10 @@
 
     <!-- Auth View (Noren Gate) -->
     <section id="viewAuth" class="auth-wrap hidden">
-      <div class="auth-card">
+      <div class="auth-card" style="position:relative;">
+        <button type="button" class="icon-btn theme-toggle-btn auth-theme-btn" id="btnThemeAuth" data-action="toggle-theme" title="Ganti Mode Gelap / Terang" aria-label="Ganti Mode Gelap / Terang">
+          <span class="theme-icon-slot"></span>
+        </button>
         <div class="auth-noren">
           <div class="auth-noren-icon" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -196,7 +218,7 @@
           </form>
 
           <div class="auth-footer-note">
-            Jadwal makan otomatis reset setiap hari pukul <strong>00:00 JST</strong> (Waktu Jepang).
+            Jadwal makan otomatis reset setiap hari pukul <strong>05:00 JST</strong> (Waktu Jepang).
           </div>
         </div>
       </div>
@@ -274,6 +296,9 @@
         <button type="button" class="btn btn-outline btn-full" data-action="nav-search">Cari Materi (Kamus Kotoba &amp; Bunpou)</button>
         <button type="button" class="btn btn-outline btn-full" data-action="nav-bunpou">Buka Catatan Bunpou (文法)</button>
         <button type="button" id="mNavAdmin" class="btn btn-dark btn-full hidden" data-action="nav-admin">Buka Dapur Materi (Admin)</button>
+        <button type="button" class="btn btn-outline btn-full theme-toggle-btn" id="btnThemeDrawer" data-action="toggle-theme">
+          <span class="theme-icon-slot"></span> <span class="theme-label-slot">Mode Gelap</span>
+        </button>
         <button type="button" class="btn btn-outline btn-full" data-action="refresh-data">Sinkronkan Data Google Sheets</button>
         <button type="button" class="btn btn-ghost-danger btn-full" data-action="logout">Keluar Akun</button>
       </div>

@@ -102,8 +102,8 @@ function apiBootstrap(clientToken) {
       return {
         ok: true,
         authenticated: false,
-        todayJST: getTodayJST_(),
-        secondsUntilReset: getSecondsUntilMidnightJST_()
+        todayJST: getStudyDateJST_(),
+        secondsUntilReset: getSecondsUntilStudyResetJST_()
       };
     }
 

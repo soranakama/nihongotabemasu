@@ -2580,4 +2580,225 @@
       grid-template-columns: 1fr;
     }
   }
+
+  /* ==================== V2.6: ADMIN FREE-ACCESS PILL & MODE GELAP (SUMI & URUSHI BENTO) ==================== */
+  .day-pill.admin_open {
+    background: var(--accent-amber-soft);
+    color: #8A5B14;
+    border-color: rgba(198, 139, 44, 0.35);
+    cursor: pointer;
+  }
+
+  .day-pill.admin_open:hover {
+    transform: translateY(-1px);
+    border-color: var(--accent-amber);
+  }
+
+  .auth-theme-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 5;
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: #FAF8F5;
+    padding: 6px 8px;
+  }
+
+  .auth-theme-btn:hover {
+    background: rgba(255, 255, 255, 0.24);
+    color: #FFFFFF;
+  }
+
+  :root[data-theme="dark"] {
+    --bg-washi: #121413;
+    --bg-card: #1B1F1D;
+    --bg-bento: #232825;
+    --bg-bento-hover: #2B312E;
+    --border-soft: #313834;
+    --border-strong: #434C46;
+    --ink-primary: #F1EDE6;
+    --ink-secondary: #B5B2AA;
+    --ink-muted: #848982;
+    --accent-shuiro: #E56A4E;
+    --accent-shuiro-dark: #F08A72;
+    --accent-shuiro-soft: rgba(229, 106, 78, 0.16);
+    --accent-matcha: #5FA06D;
+    --accent-matcha-dark: #86C494;
+    --accent-matcha-soft: rgba(95, 160, 109, 0.16);
+    --accent-amber: #E0A646;
+    --accent-amber-soft: rgba(224, 166, 70, 0.16);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.32);
+    --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.44);
+    --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.56);
+    color-scheme: dark;
+  }
+
+  :root[data-theme="dark"] .topbar {
+    background: rgba(18, 20, 19, 0.92);
+    border-bottom-color: var(--border-soft);
+  }
+
+  :root[data-theme="dark"] .mobile-bottom-nav {
+    background: rgba(24, 28, 26, 0.96);
+    border-top-color: var(--border-soft);
+  }
+
+  :root[data-theme="dark"] .auth-noren {
+    background: #171A18;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  :root[data-theme="dark"] .nav-btn.active,
+  :root[data-theme="dark"] .btn-dark,
+  :root[data-theme="dark"] .day-pill.active,
+  :root[data-theme="dark"] .batch-pill.active,
+  :root[data-theme="dark"] .tab-btn.active,
+  :root[data-theme="dark"] .filter-chip.active {
+    background: #EFEBE2;
+    color: #151816;
+    border-color: #EFEBE2;
+  }
+
+  :root[data-theme="dark"] .btn-dark:hover:not(:disabled) {
+    background: #FFFFFF;
+    color: #121413;
+  }
+
+  :root[data-theme="dark"] .batch-pill.active small {
+    color: rgba(21, 24, 22, 0.72);
+  }
+
+  :root[data-theme="dark"] .form-control,
+  :root[data-theme="dark"] .level-select,
+  :root[data-theme="dark"] .icon-btn,
+  :root[data-theme="dark"] .btn-outline {
+    background: var(--bg-bento);
+    border-color: var(--border-strong);
+    color: var(--ink-primary);
+  }
+
+  :root[data-theme="dark"] .form-control:focus {
+    background: var(--bg-card);
+  }
+
+  :root[data-theme="dark"] .meal-card.done {
+    background: linear-gradient(180deg, #1B1F1D 0%, #1B2820 100%);
+    border-color: rgba(95, 160, 109, 0.42);
+  }
+
+  :root[data-theme="dark"] .meal-card.locked {
+    background: #181B19;
+  }
+
+  :root[data-theme="dark"] .status-badge.locked {
+    background: #272C29;
+    color: var(--ink-secondary);
+  }
+
+  :root[data-theme="dark"] .extra-deck-card.pedas-card {
+    background: linear-gradient(180deg, #1B1F1D 0%, #291D1A 100%);
+    border-color: rgba(229, 106, 78, 0.36);
+  }
+
+  :root[data-theme="dark"] .extra-deck-card.bunpou-card {
+    background: linear-gradient(180deg, #1B1F1D 0%, #1B2720 100%);
+    border-color: rgba(95, 160, 109, 0.38);
+  }
+
+  :root[data-theme="dark"] .swipe-card-face.back,
+  :root[data-theme="dark"] .bunpou-flip-face.back {
+    background: linear-gradient(180deg, #1F2422 0%, #191D1B 100%);
+  }
+
+  :root[data-theme="dark"] .swipe-stamp.right,
+  :root[data-theme="dark"] .swipe-stamp.left {
+    background: rgba(24, 28, 26, 0.94);
+  }
+
+  :root[data-theme="dark"] .bunpou-ex-row,
+  :root[data-theme="dark"] .data-table td,
+  :root[data-theme="dark"] .pedas-preview-item,
+  :root[data-theme="dark"] .break-kotoba-item {
+    background: var(--bg-card);
+  }
+
+  :root[data-theme="dark"] .data-table th {
+    background: var(--bg-bento);
+    color: var(--ink-secondary);
+  }
+
+  :root[data-theme="dark"] .data-table tbody tr:hover td {
+    background: var(--bg-bento);
+  }
+
+  :root[data-theme="dark"] .podium-card.rank-1 {
+    background: linear-gradient(180deg, #252219 0%, #1B1F1D 100%);
+    border-color: rgba(224, 166, 70, 0.45);
+  }
+
+  :root[data-theme="dark"] .podium-card.rank-2 {
+    background: linear-gradient(180deg, #202428 0%, #1B1F1D 100%);
+    border-color: rgba(154, 168, 180, 0.4);
+  }
+
+  :root[data-theme="dark"] .podium-card.rank-3 {
+    background: linear-gradient(180deg, #25201B 0%, #1B1F1D 100%);
+    border-color: rgba(201, 154, 115, 0.42);
+  }
+
+  :root[data-theme="dark"] .rating-banner.Easy,
+  :root[data-theme="dark"] .break-rating-pill.Easy {
+    background: rgba(62, 168, 152, 0.18);
+    color: #7ED6C7;
+    border-color: rgba(126, 214, 199, 0.34);
+  }
+
+  :root[data-theme="dark"] .rating-banner.Hard,
+  :root[data-theme="dark"] .break-rating-pill.Hard,
+  :root[data-theme="dark"] .day-pill.admin_open,
+  :root[data-theme="dark"] .locked-level-badge {
+    background: var(--accent-amber-soft);
+    color: #F0C374;
+    border-color: rgba(224, 166, 70, 0.38);
+  }
+
+  :root[data-theme="dark"] .cal-cell.lvl-1,
+  :root[data-theme="dark"] .cal-swatch.s1 {
+    background: #1C3123;
+    border-color: #294A33;
+    color: #9BD3A8;
+  }
+
+  :root[data-theme="dark"] .cal-cell.lvl-2,
+  :root[data-theme="dark"] .cal-swatch.s2 {
+    background: #24472F;
+    border-color: #366B46;
+    color: #C3EBCB;
+  }
+
+  :root[data-theme="dark"] .cal-cell.lvl-3,
+  :root[data-theme="dark"] .cal-swatch.s3 {
+    background: #367048;
+    border-color: #499260;
+    color: #FFFFFF;
+  }
+
+  :root[data-theme="dark"] .cal-cell.lvl-4,
+  :root[data-theme="dark"] .cal-swatch.s4 {
+    background: #4E9663;
+    border-color: #6BB480;
+    color: #FFFFFF;
+  }
+
+  :root[data-theme="dark"] .modal-backdrop,
+  :root[data-theme="dark"] .drawer-sheet {
+    background: rgba(0, 0, 0, 0.68);
+  }
+
+  :root[data-theme="dark"] .toast {
+    background: #262B28;
+    color: #F1EDE6;
+    border: 1px solid var(--border-strong);
+  }
 </style>

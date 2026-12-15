@@ -222,13 +222,38 @@ function diffDaysDateStr_(fromStr, toStr) {
   return Math.round((d2 - d1) / 86400000);
 }
 
-function getSecondsUntilMidnightJST_() {
+var STUDY_DAY_RESET_HOUR_JST = 5; // Hari belajar berganti pukul 05:00 JST (00:00-04:59 JST tetap sesi malam hari itu)
+
+function getStudyDateJST_() {
+  var now = new Date();
+  var h = parseInt(Utilities.formatDate(now, APP_TIMEZONE, 'H'), 10);
+  var base = Utilities.formatDate(now, APP_TIMEZONE, 'yyyy-MM-dd');
+  if (!isNaN(h) && h < STUDY_DAY_RESET_HOUR_JST) {
+    return addDaysJST_(base, -1);
+  }
+  return base;
+}
+
+function getYesterdayStudyDateJST_() {
+  return addDaysJST_(getStudyDateJST_(), -1);
+}
+
+function getSecondsUntilStudyResetJST_() {
   var nowStr = Utilities.formatDate(new Date(), APP_TIMEZONE, 'HH:mm:ss');
   var parts = nowStr.split(':');
-  var h = parseInt(parts[0], 10);
-  var m = parseInt(parts[1], 10);
-  var s = parseInt(parts[2], 10);
-  return Math.max(0, 86400 - (h * 3600 + m * 60 + s));
+  var h = parseInt(parts[0], 10) || 0;
+  var m = parseInt(parts[1], 10) || 0;
+  var s = parseInt(parts[2], 10) || 0;
+  var elapsed = h * 3600 + m * 60 + s;
+  var resetSec = STUDY_DAY_RESET_HOUR_JST * 3600;
+  if (elapsed < resetSec) {
+    return Math.max(0, resetSec - elapsed);
+  }
+  return Math.max(0, (86400 - elapsed) + resetSec);
+}
+
+function getSecondsUntilMidnightJST_() {
+  return getSecondsUntilStudyResetJST_();
 }
 
 function generateNextId_(sheet, idColIndex, prefix, periodStr) {
