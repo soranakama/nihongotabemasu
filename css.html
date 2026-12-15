@@ -2327,6 +2327,183 @@
     vertical-align: middle;
   }
 
+  /* ==================== V2.5: BUNPOU 3D FLIP, BREAK RATING, PEDAS LIST, SEARCH, LOCKED LEVEL & INVITE CODES ==================== */
+  .locked-level-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--bg-bento);
+    border: 1px solid var(--border-strong);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  .bunpou-mode-switch {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--bg-bento);
+    border: 1px solid var(--border-soft);
+  }
+
+  .bunpou-mode-btn {
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+  }
+
+  .bunpou-mode-btn.active {
+    background: var(--bg-card);
+    color: var(--ink-primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .bunpou-flip-stage {
+    perspective: 1100px;
+    margin: 10px 0 16px;
+  }
+
+  .bunpou-flip-inner {
+    position: relative;
+    width: 100%;
+    min-height: 360px;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+
+  .bunpou-flip-inner.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .bunpou-flip-face {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-soft);
+    border-left: 4px solid var(--accent-matcha);
+    border-radius: var(--radius-lg);
+    padding: 22px 20px;
+    box-shadow: var(--shadow-md);
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .bunpou-flip-face.back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+    background: linear-gradient(180deg, #FFFFFF 0%, #FAF8F5 100%);
+    overflow-y: auto;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .break-rating-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.69rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .break-rating-pill.Easy { background: #E7F4F1; color: #1F5D52; border: 1px solid rgba(31, 93, 82, 0.28); }
+  .break-rating-pill.Good { background: var(--accent-matcha-soft); color: var(--accent-matcha-dark); border: 1px solid rgba(62, 107, 72, 0.3); }
+  .break-rating-pill.Hard { background: var(--accent-amber-soft); color: #8A5B14; border: 1px solid rgba(198, 139, 44, 0.35); }
+  .break-rating-pill.Again { background: var(--accent-shuiro-soft); color: var(--accent-shuiro-dark); border: 1px solid rgba(200, 75, 49, 0.32); }
+
+  .pedas-preview-box {
+    margin-top: 16px;
+    text-align: left;
+    border: 1px solid rgba(200, 75, 49, 0.28);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    overflow: hidden;
+  }
+
+  .pedas-preview-head {
+    padding: 10px 14px;
+    background: var(--accent-shuiro-soft);
+    color: var(--accent-shuiro-dark);
+    font-size: 0.8rem;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .search-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .search-card:hover {
+    border-color: var(--accent-shuiro);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .search-card.bunpou-hit {
+    border-left: 4px solid var(--accent-matcha);
+  }
+
+  .search-card.kotoba-hit {
+    border-left: 4px solid var(--accent-shuiro);
+  }
+
+  .invite-code-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    color: var(--ink-primary);
+  }
+
+  .ngemil-rep-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 12px 0 4px;
+  }
+
+  .ngemil-rep-chip {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--bg-washi);
+    border: 1px solid var(--border-strong);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .ngemil-rep-chip.due {
+    background: var(--accent-amber-soft);
+    border-color: rgba(198, 139, 44, 0.4);
+    color: #8A5B14;
+  }
+
   /* ==================== RESPONSIVE BREAKPOINTS (MOBILE-FIRST) ==================== */
   @media (min-width: 861px) {
     .bento-grid {

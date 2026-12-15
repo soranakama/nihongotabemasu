@@ -2339,6 +2339,183 @@
     vertical-align: middle;
   }
 
+  /* ==================== V2.5: BUNPOU 3D FLIP, BREAK RATING, PEDAS LIST, SEARCH, LOCKED LEVEL & INVITE CODES ==================== */
+  .locked-level-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--bg-bento);
+    border: 1px solid var(--border-strong);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  .bunpou-mode-switch {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--bg-bento);
+    border: 1px solid var(--border-soft);
+  }
+
+  .bunpou-mode-btn {
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+  }
+
+  .bunpou-mode-btn.active {
+    background: var(--bg-card);
+    color: var(--ink-primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .bunpou-flip-stage {
+    perspective: 1100px;
+    margin: 10px 0 16px;
+  }
+
+  .bunpou-flip-inner {
+    position: relative;
+    width: 100%;
+    min-height: 360px;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+
+  .bunpou-flip-inner.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .bunpou-flip-face {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-soft);
+    border-left: 4px solid var(--accent-matcha);
+    border-radius: var(--radius-lg);
+    padding: 22px 20px;
+    box-shadow: var(--shadow-md);
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .bunpou-flip-face.back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+    background: linear-gradient(180deg, #FFFFFF 0%, #FAF8F5 100%);
+    overflow-y: auto;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .break-rating-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.69rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .break-rating-pill.Easy { background: #E7F4F1; color: #1F5D52; border: 1px solid rgba(31, 93, 82, 0.28); }
+  .break-rating-pill.Good { background: var(--accent-matcha-soft); color: var(--accent-matcha-dark); border: 1px solid rgba(62, 107, 72, 0.3); }
+  .break-rating-pill.Hard { background: var(--accent-amber-soft); color: #8A5B14; border: 1px solid rgba(198, 139, 44, 0.35); }
+  .break-rating-pill.Again { background: var(--accent-shuiro-soft); color: var(--accent-shuiro-dark); border: 1px solid rgba(200, 75, 49, 0.32); }
+
+  .pedas-preview-box {
+    margin-top: 16px;
+    text-align: left;
+    border: 1px solid rgba(200, 75, 49, 0.28);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    overflow: hidden;
+  }
+
+  .pedas-preview-head {
+    padding: 10px 14px;
+    background: var(--accent-shuiro-soft);
+    color: var(--accent-shuiro-dark);
+    font-size: 0.8rem;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .search-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .search-card:hover {
+    border-color: var(--accent-shuiro);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .search-card.bunpou-hit {
+    border-left: 4px solid var(--accent-matcha);
+  }
+
+  .search-card.kotoba-hit {
+    border-left: 4px solid var(--accent-shuiro);
+  }
+
+  .invite-code-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    color: var(--ink-primary);
+  }
+
+  .ngemil-rep-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 12px 0 4px;
+  }
+
+  .ngemil-rep-chip {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--bg-washi);
+    border: 1px solid var(--border-strong);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .ngemil-rep-chip.due {
+    background: var(--accent-amber-soft);
+    border-color: rgba(198, 139, 44, 0.4);
+    color: #8A5B14;
+  }
+
   /* ==================== RESPONSIVE BREAKPOINTS (MOBILE-FIRST) ==================== */
   @media (min-width: 861px) {
     .bento-grid {
@@ -2449,6 +2626,10 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
           Bunpou
         </button>
+        <button type="button" class="nav-btn" id="navBtnSearch" data-action="nav-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Cari Materi
+        </button>
         <button type="button" class="nav-btn" id="navBtnNgemil" data-action="nav-ngemil">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
           Ngemil
@@ -2464,6 +2645,7 @@
       </nav>
 
       <div class="topbar-actions">
+        <span id="lockedLevelBadge" class="locked-level-badge desktop-only hidden" title="Kelas level Anda dikunci oleh Pengajar"></span>
         <select id="globalLevelSelect" class="level-select desktop-only" aria-label="Filter Fokus Level JLPT">
           <option value="ALL">Level: Semua</option>
           <option value="N5">Level: N5</option>
@@ -2585,7 +2767,11 @@
             <div class="form-group">
               <label class="form-label" for="regPin">Buat PIN (6 Digit Angka)</label>
               <input type="password" id="regPin" class="form-control" placeholder="Contoh: 123456" inputmode="numeric" maxlength="6" pattern="\d{6}" required autocomplete="new-password" />
-              <div class="form-hint">PIN disimpan terenkripsi. Akun pertama otomatis mendapat peran Admin.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regInviteCode">Kode Undangan Sekali Pakai</label>
+              <input type="text" id="regInviteCode" class="form-control" placeholder="Contoh: NT-N4-8K3P" maxlength="32" autocomplete="off" style="text-transform:uppercase; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; letter-spacing:0.06em;" />
+              <div class="form-hint">Minta kode undangan unik dari Pengajar. Level kelas Anda otomatis mengikuti kode undangan dan kode langsung hangus setelah dipakai.</div>
             </div>
             <button type="submit" id="btnSubmitRegister" class="btn btn-dark btn-lg btn-full">
               Buat Akun &amp; Mulai Belajar
@@ -2610,6 +2796,9 @@
 
     <!-- Catatan Bunpou 24 Jam (文法) -->
     <section id="viewBunpou" class="session-wrap hidden"></section>
+
+    <!-- Cari Materi / Kamus Kotoba & Bunpou (24 Jam) -->
+    <section id="viewSearch" class="session-wrap hidden"></section>
 
     <!-- Leaderboard XP (Peringkat) -->
     <section id="viewLeaderboard" class="hidden"></section>
@@ -2651,8 +2840,9 @@
         <button type="button" class="icon-btn" data-action="close-drawer" aria-label="Tutup menu">Tutup</button>
       </div>
 
-      <div class="form-group">
+      <div class="form-group" id="mobileLevelWrap">
         <label class="form-label" for="mobileLevelSelect">Filter Fokus Level JLPT</label>
+        <div id="mobileLockedLevelBadge" class="locked-level-badge hidden" style="display:inline-flex; margin-bottom:4px;"></div>
         <select id="mobileLevelSelect" class="form-control">
           <option value="ALL">Semua Level (N5–N1)</option>
           <option value="N5">Fokus Level N5</option>
@@ -2664,6 +2854,7 @@
       </div>
 
       <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+        <button type="button" class="btn btn-outline btn-full" data-action="nav-search">Cari Materi (Kamus Kotoba &amp; Bunpou)</button>
         <button type="button" class="btn btn-outline btn-full" data-action="nav-bunpou">Buka Catatan Bunpou (文法)</button>
         <button type="button" id="mNavAdmin" class="btn btn-dark btn-full hidden" data-action="nav-admin">Buka Dapur Materi (Admin)</button>
         <button type="button" class="btn btn-outline btn-full" data-action="refresh-data">Sinkronkan Data Google Sheets</button>
@@ -2704,16 +2895,29 @@
       dashboard: null,
       materials: {},
       leaderboard: {},
-      bunpouNotes: {}
+      bunpouNotes: {},
+      search: {}
     },
     study: null,
     bunpouNotes: {
       filterDay: 0,
       search: '',
+      viewMode: 'list',
+      flashIdx: 0,
+      flashFlipped: false,
       loading: false,
       data: null
     },
-    ngemil: {
+    searchView: {
+      query: '',
+      type: 'ALL',
+      level: 'ALL',
+      page: 1,
+      limit: 15,
+      loading: false,
+      data: null
+    },
+      ngemil: {
       onlyHard: false,
       filterType: 'ALL',
       sortMode: 'weakest',
@@ -2726,6 +2930,10 @@
       currentBatchQuestions: [],
       batchTotalQ: 0,
       batchDoneQ: 0,
+      batchEvalMap: {},
+      kotobaCount: 0,
+      dueKotobaCount: 0,
+      bunpouCount: 0,
       retriedMap: {},
       answered: false,
       selectedOptIdx: -1,
@@ -2759,7 +2967,13 @@
       importQuizSesi: 'SIANG',
       importParsed: [],
       geminiConfigured: false,
-      geminiChecked: false
+      geminiChecked: false,
+      usersList: null,
+      inviteCodes: null,
+      usersLoading: false,
+      inviteLevel: 'N4',
+      inviteCount: 1,
+      inviteNote: ''
     },
     pendingDelete: null
   };
@@ -3071,7 +3285,7 @@
   function switchView(viewName) {
     clearAutoAdvance();
     APP.currentView = viewName;
-    var views = ['viewLoading', 'viewPreviewNotice', 'viewAuth', 'viewDashboard', 'viewStudy', 'viewNgemil', 'viewBunpou', 'viewLeaderboard', 'viewAdmin'];
+    var views = ['viewLoading', 'viewPreviewNotice', 'viewAuth', 'viewDashboard', 'viewStudy', 'viewNgemil', 'viewBunpou', 'viewSearch', 'viewLeaderboard', 'viewAdmin'];
     for (var i = 0; i < views.length; i++) {
       var el = document.getElementById(views[i]);
       if (el) el.classList.add('hidden');
@@ -3085,6 +3299,7 @@
       study: 'viewStudy',
       ngemil: 'viewNgemil',
       bunpou: 'viewBunpou',
+      search: 'viewSearch',
       leaderboard: 'viewLeaderboard',
       admin: 'viewAdmin'
     };
@@ -3098,6 +3313,7 @@
     var navIds = [
       ['navBtnDashboard', 'dashboard'],
       ['navBtnBunpou', 'bunpou'],
+      ['navBtnSearch', 'search'],
       ['navBtnNgemil', 'ngemil'],
       ['navBtnLeaderboard', 'leaderboard'],
       ['navBtnAdmin', 'admin'],
@@ -3124,8 +3340,27 @@
     document.getElementById('drawerUserEmail').textContent = APP.user.email;
 
     var lvl = APP.user.targetLevel || 'ALL';
-    document.getElementById('globalLevelSelect').value = lvl;
-    document.getElementById('mobileLevelSelect').value = lvl;
+    var gSel = document.getElementById('globalLevelSelect');
+    var mSel = document.getElementById('mobileLevelSelect');
+    var gBadge = document.getElementById('lockedLevelBadge');
+    var mBadge = document.getElementById('mobileLockedLevelBadge');
+    if (gSel) {
+      gSel.value = lvl;
+      gSel.classList.toggle('hidden', !isAdmin);
+    }
+    if (mSel) {
+      mSel.value = lvl;
+      mSel.classList.toggle('hidden', !isAdmin);
+    }
+    var lockText = ICONS.lock + ' Kelas: ' + (lvl === 'ALL' ? 'Semua' : lvl);
+    if (gBadge) {
+      gBadge.innerHTML = lockText;
+      gBadge.classList.toggle('hidden', isAdmin);
+    }
+    if (mBadge) {
+      mBadge.innerHTML = lockText;
+      mBadge.classList.toggle('hidden', isAdmin);
+    }
   }
 
   /* ==================== BOOTSTRAP & AUTH ==================== */
@@ -3180,6 +3415,7 @@
       APP.cache.materials = {};
       APP.cache.leaderboard = {};
       APP.cache.bunpouNotes = {};
+      APP.cache.search = {};
       startResetTimer(res.dashboard.secondsUntilReset);
       updateHeaderUserUI();
       renderDashboard();
@@ -3195,11 +3431,13 @@
     var name = document.getElementById('regName').value.trim();
     var email = document.getElementById('regEmail').value.trim();
     var pin = document.getElementById('regPin').value.trim();
+    var invEl = document.getElementById('regInviteCode');
+    var inviteCode = invEl ? invEl.value.trim().toUpperCase() : '';
     var btn = document.getElementById('btnSubmitRegister');
     btn.disabled = true;
-    btn.textContent = 'Mendaftarkan akun...';
+    btn.textContent = 'Memverifikasi kode & mendaftar...';
 
-    callServer('apiRegister', [name, email, pin], function (res) {
+    callServer('apiRegister', [name, email, pin, inviteCode], function (res) {
       btn.disabled = false;
       btn.textContent = 'Buat Akun & Mulai Belajar';
       if (!res || !res.ok) {
@@ -3212,6 +3450,7 @@
       APP.cache.materials = {};
       APP.cache.leaderboard = {};
       APP.cache.bunpouNotes = {};
+      APP.cache.search = {};
       startResetTimer(res.dashboard.secondsUntilReset);
       updateHeaderUserUI();
       renderDashboard();
@@ -3229,7 +3468,9 @@
     APP.cache.dashboard = null;
     APP.cache.materials = {};
     APP.cache.bunpouNotes = {};
+    APP.cache.search = {};
     APP.bunpouNotes.data = null;
+    APP.searchView.data = null;
     APP.calendar.data = null;
     APP.calendar.selectedDate = '';
     APP.study = null;
@@ -3256,6 +3497,7 @@
       APP.user = res.user;
       APP.cache.dashboard = res.dashboard;
       APP.cache.bunpouNotes = {};
+      APP.cache.search = {};
       renderDashboard();
       showToast('Filter fokus diperbarui ke ' + (newLevel === 'ALL' ? 'Semua Level' : newLevel) + '.', 'success');
     }, function () {
@@ -3270,6 +3512,7 @@
     closeDrawer();
     APP.cache.materials = {};
     APP.cache.bunpouNotes = {};
+    APP.cache.search = {};
 
     var curViewDay = (APP.cache.dashboard && APP.cache.dashboard.selectedDay) || undefined;
     callServer('apiGetDashboard', [APP.token, curViewDay], function (res) {
@@ -3284,10 +3527,14 @@
       startResetTimer(res.dashboard.secondsUntilReset);
       updateHeaderUserUI();
       if (APP.currentView === 'dashboard') renderDashboard();
-      else if (APP.currentView === 'admin') loadAdminMaterials(true);
+      else if (APP.currentView === 'admin') {
+        if (APP.admin.subTab === 'users') loadAdminUsersAndInvites(true);
+        else loadAdminMaterials(true);
+      }
       else if (APP.currentView === 'leaderboard') loadLeaderboard(true);
       else if (APP.currentView === 'ngemil') loadNgemilDeck();
       else if (APP.currentView === 'bunpou') loadBunpouNotes(true);
+      else if (APP.currentView === 'search') loadSearchResults(true);
       showToast('Data terbaru disinkronkan dari Google Sheets.', 'success');
     }, function () {
       if (btn) btn.disabled = false;
@@ -3495,22 +3742,23 @@
       '<div class="extra-decks-grid">' +
         '<div class="extra-deck-card bunpou-card">' +
           '<div>' +
-            '<div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--accent-matcha);">文法 &bull; 24 Jam &bull; Bebas Baca</div>' +
+            '<div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--accent-matcha);">文法 &bull; 24 Jam &bull; Daftar &amp; Flashcard 3D</div>' +
             '<div style="font-weight:800; font-size:1.02rem; margin-top:2px;">Catatan Bunpou — Resep Tata Bahasa</div>' +
-            '<div style="font-size:0.82rem; color:var(--ink-secondary); margin-top:4px;">Baca <strong>' + escapeHtml(d.bunpouUnlockedCount || 0) + ' pola tata bahasa</strong> (Day 1&ndash;' + escapeHtml(d.currentDay) + ') lengkap dengan penjelasan detail, contoh kalimat, &amp; audio kapan saja.</div>' +
+            '<div style="font-size:0.82rem; color:var(--ink-secondary); margin-top:4px;">Baca &amp; latih flashcard bolak-balik <strong>' + escapeHtml(d.bunpouUnlockedCount || 0) + ' pola tata bahasa</strong> (Day 1&ndash;' + escapeHtml(d.currentDay) + ') lengkap dengan penjelasan detail &amp; audio.</div>' +
           '</div>' +
-          '<div>' +
-            '<button type="button" class="btn btn-matcha" data-action="nav-bunpou">' + ICONS.book + ' Baca Catatan Bunpou</button>' +
+          '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-matcha" data-action="nav-bunpou">' + ICONS.book + ' Buka Deck Bunpou</button>' +
+            '<button type="button" class="btn btn-outline" data-action="nav-search">' + ICONS.search + ' Cari Materi</button>' +
           '</div>' +
         '</div>' +
         '<div class="extra-deck-card">' +
           '<div>' +
             '<div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--accent-amber);">おやつ &bull; 24 Jam &bull; Pilihan Ganda 5 Arah</div>' +
             '<div style="font-weight:800; font-size:1.02rem; margin-top:2px;">Deck Ngemil — Repetisi Santai</div>' +
-            '<div style="font-size:0.82rem; color:var(--ink-secondary); margin-top:4px;">Ulangi <strong>' + escapeHtml(d.ngemilCount || 0) + ' materi</strong> yang sudah dipelajari dalam porsi 7/10/15/20 soal tanpa mengubah jadwal SRS resmi.</div>' +
+            '<div style="font-size:0.82rem; color:var(--ink-secondary); margin-top:4px;"><strong>' + escapeHtml(d.ngemilKotobaCount || 0) + ' Kotoba</strong> siap repetisi' + ((d.ngemilDueKotobaCount || 0) > 0 ? (' (<strong style="color:var(--accent-shuiro);">' + escapeHtml(d.ngemilDueKotobaCount) + ' perlu diulang</strong>)') : '') + ' &bull; <strong>' + escapeHtml(d.ngemilBunpouCount || 0) + ' Bunpou</strong>. Tanpa mengubah jadwal SRS resmi.</div>' +
           '</div>' +
           '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
-            '<button type="button" class="btn btn-dark" data-action="nav-ngemil">' + ICONS.cup + ' Buka Deck Ngemil</button>' +
+            '<button type="button" class="btn btn-dark" data-action="nav-ngemil">' + ICONS.cup + ' Buka Ngemil (' + escapeHtml(d.ngemilKotobaCount || 0) + ' Kotoba)</button>' +
             '<button type="button" class="btn btn-outline" data-action="nav-leaderboard">' + ICONS.trophy + ' Peringkat XP</button>' +
           '</div>' +
         '</div>' +
@@ -3518,7 +3766,7 @@
           '<div>' +
             '<div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--accent-shuiro);">激辛 &bull; 24 Jam &bull; Khusus Materi Susah</div>' +
             '<div style="font-weight:800; font-size:1.02rem; margin-top:2px;">Deck Pedas — Latihan Ekstra</div>' +
-            '<div style="font-size:0.82rem; color:var(--ink-secondary); margin-top:4px;">Menampung <strong>' + escapeHtml(d.hardDeckCount || 0) + ' materi susah</strong> yang Anda tandai di jeda sesi atau Catatan Bunpou. Latih ulang sampai mantap!</div>' +
+            '<div style="font-size:0.82rem; color:var(--ink-secondary); margin-top:4px;">Menampung <strong>' + escapeHtml(d.hardDeckCount || 0) + ' materi susah</strong> yang Anda tandai di jeda sesi, Catatan Bunpou, atau Kamus. Lihat daftar &amp; latih ulang!</div>' +
           '</div>' +
           '<div>' +
             '<button type="button" class="btn btn-primary" data-action="nav-pedas">' + ICONS.pepper + ' Buka Deck Pedas (' + escapeHtml(d.hardDeckCount || 0) + ')</button>' +
@@ -3850,6 +4098,19 @@
     return html;
   }
 
+  function recordBatchEval(evalMap, itemKey, rating, elapsedMs, isCorrect) {
+    if (!evalMap || !itemKey) return;
+    var rankMap = { Again: 4, Hard: 3, Good: 2, Easy: 1 };
+    var cur = evalMap[itemKey] || { rating: 'Easy', fails: 0, totalMs: 0, count: 0 };
+    cur.count++;
+    cur.totalMs += Math.max(200, elapsedMs || 0);
+    if (!isCorrect) cur.fails++;
+    if ((rankMap[rating] || 2) >= (rankMap[cur.rating] || 1)) {
+      cur.rating = rating || 'Good';
+    }
+    evalMap[itemKey] = cur;
+  }
+
   function renderSessionBreakHtml(cfg) {
     var doneCnt = cfg.doneCount || 0;
     var totalCnt = Math.max(1, cfg.totalCount || 1);
@@ -3858,6 +4119,7 @@
     var offset = Math.round(circumference * (1 - (pct / 100)));
     var unit = cfg.unitLabel || 'Kotoba';
     var items = cfg.batchCards || [];
+    var evalMap = cfg.evalMap || {};
 
     var listRows = '';
     for (var i = 0; i < items.length; i++) {
@@ -3865,12 +4127,20 @@
       var isBunpou = (it.itemType === 'Bunpou');
       var jpMain = isBunpou ? it.pola : it.kanji;
       var subText = isBunpou ? it.penjelasan : (it.hiragana + ' — ' + it.arti);
-      var audioTxt = isBunpou ? it.contoh1 : it.kanji;
+      var audioTxt = isBunpou ? extractJapaneseSpeechPart(it.contoh1) : it.kanji;
       var isMarked = Boolean(it.isHardMarked);
+      var evKey = (it.itemType || 'Kotoba') + ':' + it.itemId;
+      var ev = evalMap[evKey] || null;
+      var ratingBadgeHtml = '';
+      if (ev && ev.rating) {
+        var avgSec = ev.count > 0 ? ((ev.totalMs / ev.count) / 1000).toFixed(1) : '0.0';
+        var evDetail = ev.fails > 0 ? (ev.fails + 'x salah') : (avgSec + ' dtk');
+        ratingBadgeHtml = '<span class="break-rating-pill ' + escapeHtml(ev.rating) + '">' + escapeHtml(ev.rating) + ' &bull; ' + escapeHtml(evDetail) + '</span>';
+      }
       listRows += '' +
         '<div class="break-kotoba-item">' +
           '<div class="break-kotoba-main">' +
-            '<div class="break-kotoba-jp">' + escapeHtml(jpMain) + '</div>' +
+            '<div class="break-kotoba-jp">' + escapeHtml(jpMain) + ratingBadgeHtml + '</div>' +
             '<div class="break-kotoba-sub">' + escapeHtml(subText) + '</div>' +
           '</div>' +
           '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
@@ -3946,6 +4216,16 @@
       for (var bk = 0; bk < bnKeys.length; bk++) {
         var cachedBn = APP.cache.bunpouNotes[bnKeys[bk]];
         if (cachedBn && cachedBn.items) updateArr(cachedBn.items);
+      }
+    }
+    if (APP.searchView && APP.searchView.data) {
+      updateArr(APP.searchView.data.items);
+    }
+    if (APP.cache && APP.cache.search) {
+      var sKeys = Object.keys(APP.cache.search);
+      for (var sk = 0; sk < sKeys.length; sk++) {
+        var cachedS = APP.cache.search[sKeys[sk]];
+        if (cachedS && cachedS.items) updateArr(cachedS.items);
       }
     }
 
@@ -4164,6 +4444,7 @@
     s.batchQueue = batchQs;
     s.batchTotalQ = batchQs.length;
     s.batchDoneQ = 0;
+    s.batchEvalMap = {};
     s.batchStartMs = Date.now();
     s.answered = false;
     s.selectedOptIdx = -1;
@@ -4455,8 +4736,9 @@
           totalCount: totalQuestions,
           unitLabel: 'Soal',
           title: 'Hebat! Sesi Selesai (' + doneQuestions + '/' + totalQuestions + ' Soal)',
-          subtitle: doneKotoba + '/' + totalKotoba + ' kotoba sudah tuntas 5/5 arah. Tandai kotoba yang terasa susah agar masuk ke Deck Pedas (激辛).',
+          subtitle: doneKotoba + '/' + totalKotoba + ' kotoba sudah tuntas 5/5 arah. Cek badge hasil (Easy/Good/Hard/Again) dan tandai kata susah ke Deck Pedas (激辛).',
           batchCards: s.currentBatchCards,
+          evalMap: s.batchEvalMap,
           footerHtml: footer
         });
       return;
@@ -4475,6 +4757,7 @@
         title: s.isReviewDay ? ('Review Day ' + s.dayNumber + ' Tuntas 100%!') : 'Makan Pagi (5 Arah Terpadu) Tuntas 100%!',
         subtitle: 'Luar biasa! Seluruh ' + totalKotoba + ' kotoba (' + totalQuestions + ' soal 5 arah) sudah dicerna.' + (s.isReviewDay ? '' : ' Menu Hirugohan terbuka mulai pukul 12:00 JST.'),
         batchCards: s.currentBatchCards,
+        evalMap: s.batchEvalMap,
         footerHtml: doneFooter
       });
       return;
@@ -4708,7 +4991,257 @@
       '</article>';
   }
 
-  /* ==================== CATATAN BUNPOU 24 JAM (文法 — BEBAS BACA DAY TERBUKA) ==================== */
+  /* ==================== FLASHCARD 3D BOLAK-BALIK BUNPOU (CATATAN BUNPOU & HIRUGOHAN) ==================== */
+  function renderBunpouFlashcardHtml(items, curIdx, isFlipped, prefix) {
+    if (!items || items.length === 0) return '';
+    var safeIdx = Math.max(0, Math.min(items.length - 1, curIdx || 0));
+    var item = items[safeIdx];
+    var isMarked = Boolean(item.isHardMarked);
+    var ex1Speech = extractJapaneseSpeechPart(item.contoh1);
+    var ex2Speech = extractJapaneseSpeechPart(item.contoh2);
+
+    var examplesHtml = '';
+    if (item.contoh1) {
+      examplesHtml += '' +
+        '<div class="bunpou-ex-row">' +
+          '<div class="bunpou-ex-text"><span class="bunpou-ex-tag">Contoh 1</span>' + escapeHtml(item.contoh1) + '</div>' +
+          (ex1Speech ? '<button type="button" class="icon-btn" data-action="speak-jp" data-text="' + escapeHtml(ex1Speech) + '" aria-label="Audio contoh 1">' + ICONS.audio + '</button>' : '') +
+        '</div>';
+    }
+    if (item.contoh2) {
+      examplesHtml += '' +
+        '<div class="bunpou-ex-row">' +
+          '<div class="bunpou-ex-text"><span class="bunpou-ex-tag">Contoh 2</span>' + escapeHtml(item.contoh2) + '</div>' +
+          (ex2Speech ? '<button type="button" class="icon-btn" data-action="speak-jp" data-text="' + escapeHtml(ex2Speech) + '" aria-label="Audio contoh 2">' + ICONS.audio + '</button>' : '') +
+        '</div>';
+    }
+
+    return '' +
+      '<div class="bunpou-flip-stage">' +
+        '<div class="bunpou-flip-inner' + (isFlipped ? ' flipped' : '') + '" data-action="' + prefix + '-flash-flip">' +
+          '<div class="bunpou-flip-face front">' +
+            '<div class="card-meta-row">' +
+              '<span class="pill-badge level">' + escapeHtml(item.level || 'N4') + ' &bull; Day ' + escapeHtml(item.dayNumber || 1) + '</span>' +
+              '<span class="pill-badge">Kartu ' + (safeIdx + 1) + ' / ' + items.length + '</span>' +
+            '</div>' +
+            '<div class="kanji-stage">' +
+              '<div class="kanji-hero bunpou">' + escapeHtml(item.pola) + '</div>' +
+              '<div class="honest-prompt">Coba ingat fungsi, rumus sambung, &amp; nuansa pola ini terlebih dulu, lalu ketuk kartu untuk melihat penjelasan detail.</div>' +
+            '</div>' +
+            '<div style="text-align:center;"><button type="button" class="btn btn-matcha" data-action="' + prefix + '-flash-flip">' + ICONS.flip + ' Balik Lihat Penjelasan Detail</button></div>' +
+          '</div>' +
+          '<div class="bunpou-flip-face back">' +
+            '<div class="bunpou-card-head" style="margin-bottom:4px;">' +
+              '<div style="min-width:0; flex:1;">' +
+                '<div style="font-size:0.72rem; font-weight:800; color:var(--accent-matcha); text-transform:uppercase;">Penjelasan Lengkap &amp; Detail &bull; Kartu ' + (safeIdx + 1) + '/' + items.length + '</div>' +
+                '<div class="bunpou-formula-title">' + escapeHtml(item.pola) + '</div>' +
+              '</div>' +
+              '<button type="button" class="hard-mark-btn' + (isMarked ? ' marked' : '') + '" data-action="toggle-hard-mark" data-type="Bunpou" data-id="' + escapeHtml(item.itemId) + '" data-marked="' + (isMarked ? '1' : '0') + '">' +
+                ICONS.pepper + ' ' + (isMarked ? 'Di Deck Pedas' : 'Tandai Susah') +
+              '</button>' +
+            '</div>' +
+            '<div class="bunpou-explain-body" style="margin-bottom:4px;">' + escapeHtml(item.penjelasan) + '</div>' +
+            (examplesHtml ? ('<div class="bunpou-ex-list">' + examplesHtml + '</div>') : '') +
+            '<div style="text-align:center; margin-top:6px;"><button type="button" class="btn btn-outline btn-sm" data-action="' + prefix + '-flash-flip">' + ICONS.flip + ' Balik ke Sisi Depan</button></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">' +
+        '<button type="button" class="btn btn-outline" data-action="' + prefix + '-flash-prev"' + (safeIdx <= 0 ? ' disabled' : '') + '>&larr; Sebelumnya</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-action="' + prefix + '-flash-shuffle">' + ICONS.flip + ' Acak Urutan</button>' +
+        '<button type="button" class="btn btn-dark" data-action="' + prefix + '-flash-next"' + (safeIdx >= items.length - 1 ? ' disabled' : '') + '>Berikutnya &rarr;</button>' +
+      '</div>';
+  }
+
+  /* ==================== KAMUS / CARI MATERI KOTOBA & BUNPOU (24 JAM — BACKEND SEARCH) ==================== */
+  function openSearchView() {
+    closeDrawer();
+    clearAutoAdvance();
+    APP.study = null;
+    switchView('search');
+    loadSearchResults(false);
+  }
+
+  function loadSearchResults(forceReload) {
+    var sv = APP.searchView;
+    var userLvl = (APP.user && APP.user.targetLevel) || 'ALL';
+    var isAdmin = Boolean(APP.user && APP.user.role === 'Admin');
+    var reqLvl = isAdmin ? (sv.level || 'ALL') : userLvl;
+    var key = sv.type + '|' + reqLvl + '|' + sv.query + '|' + sv.page;
+    if (!forceReload && APP.cache.search && APP.cache.search[key]) {
+      sv.data = APP.cache.search[key];
+      sv.loading = false;
+      renderSearchView();
+      return;
+    }
+    sv.loading = true;
+    renderSearchView();
+    callServer('apiSearchStudyMaterials', [APP.token, {
+      query: sv.query,
+      type: sv.type,
+      level: reqLvl,
+      page: sv.page,
+      limit: sv.limit
+    }], function (res) {
+      sv.loading = false;
+      if (!res || !res.ok) {
+        showToast((res && res.error) || 'Gagal mencari materi.', 'error');
+        renderSearchView();
+        return;
+      }
+      APP.cache.search[key] = res;
+      sv.data = res;
+      renderSearchView();
+    }, function () {
+      sv.loading = false;
+      renderSearchView();
+    });
+  }
+
+  function openSearchItemDetailModal(itemType, itemId) {
+    var items = (APP.searchView.data && APP.searchView.data.items) || [];
+    var found = null;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].itemType === itemType && items[i].itemId === itemId) { found = items[i]; break; }
+    }
+    if (!found) return;
+
+    var isBunpou = (found.itemType === 'Bunpou');
+    var isMarked = Boolean(found.isHardMarked);
+    var bodyHtml = '';
+    if (isBunpou) {
+      var ex1Sp = extractJapaneseSpeechPart(found.contoh1);
+      var ex2Sp = extractJapaneseSpeechPart(found.contoh2);
+      bodyHtml = '' +
+        '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">' +
+          '<span class="pill-badge level">' + escapeHtml(found.level) + ' &bull; Day ' + escapeHtml(found.dayNumber) + '</span>' +
+          '<span class="pill-badge">Bunpou</span>' +
+          '<span class="pill-badge">SRS Stage ' + escapeHtml(found.srsStage || 0) + ' (' + escapeHtml(found.status || 'New') + ')</span>' +
+        '</div>' +
+        '<div class="bunpou-formula-title" style="margin-bottom:10px;">' + escapeHtml(found.pola) + '</div>' +
+        '<div class="bunpou-explain-body">' + escapeHtml(found.penjelasan) + '</div>' +
+        '<div class="bunpou-ex-list">' +
+          (found.contoh1 ? '<div class="bunpou-ex-row"><div class="bunpou-ex-text"><span class="bunpou-ex-tag">Contoh 1</span>' + escapeHtml(found.contoh1) + '</div>' + (ex1Sp ? '<button type="button" class="icon-btn" data-action="speak-jp" data-text="' + escapeHtml(ex1Sp) + '">' + ICONS.audio + '</button>' : '') + '</div>' : '') +
+          (found.contoh2 ? '<div class="bunpou-ex-row"><div class="bunpou-ex-text"><span class="bunpou-ex-tag">Contoh 2</span>' + escapeHtml(found.contoh2) + '</div>' + (ex2Sp ? '<button type="button" class="icon-btn" data-action="speak-jp" data-text="' + escapeHtml(ex2Sp) + '">' + ICONS.audio + '</button>' : '') + '</div>' : '') +
+        '</div>';
+    } else {
+      var exSp = extractJapaneseSpeechPart(found.contoh);
+      bodyHtml = '' +
+        '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">' +
+          '<span class="pill-badge level">' + escapeHtml(found.level) + ' &bull; Day ' + escapeHtml(found.dayNumber) + '</span>' +
+          '<span class="pill-badge">Kotoba</span>' +
+          '<span class="pill-badge">SRS Stage ' + escapeHtml(found.srsStage || 0) + ' (' + escapeHtml(found.status || 'New') + ')</span>' +
+        '</div>' +
+        '<div style="text-align:center; padding:10px 0;">' +
+          '<div class="kanji-hero" style="font-size:2.3rem;">' + escapeHtml(found.kanji) + '</div>' +
+          '<div class="reading-row" style="margin-top:6px;">' +
+            '<span class="reading-text">' + escapeHtml(found.hiragana) + '</span>' +
+            '<button type="button" class="icon-btn" data-action="speak-jp" data-text="' + escapeHtml(found.kanji) + '">' + ICONS.audio + ' Audio</button>' +
+          '</div>' +
+          '<div class="meaning-text">' + escapeHtml(found.arti) + '</div>' +
+        '</div>' +
+        (found.contoh ? '<div class="bunpou-ex-row"><div class="bunpou-ex-text"><span class="bunpou-ex-tag">Contoh</span>' + escapeHtml(found.contoh) + '</div>' + (exSp ? '<button type="button" class="icon-btn" data-action="speak-jp" data-text="' + escapeHtml(exSp) + '">' + ICONS.audio + '</button>' : '') + '</div>' : '');
+    }
+
+    openModal(
+      isBunpou ? ('Detail Bunpou &bull; ' + escapeHtml(found.pola)) : ('Detail Kotoba &bull; ' + escapeHtml(found.kanji)),
+      bodyHtml,
+      '<button type="button" class="hard-mark-btn' + (isMarked ? ' marked' : '') + '" data-action="toggle-hard-mark" data-type="' + escapeHtml(found.itemType) + '" data-id="' + escapeHtml(found.itemId) + '" data-marked="' + (isMarked ? '1' : '0') + '">' +
+        ICONS.pepper + ' ' + (isMarked ? 'Di Deck Pedas' : 'Tandai Susah') +
+      '</button>' +
+      '<button type="button" class="btn btn-dark" data-action="close-modal">Tutup</button>'
+    );
+  }
+
+  function renderSearchView() {
+    var container = document.getElementById('viewSearch');
+    if (!container) return;
+    var sv = APP.searchView;
+    var data = sv.data;
+    var isAdmin = Boolean(APP.user && APP.user.role === 'Admin');
+    var lockedLvl = (!isAdmin && APP.user && APP.user.targetLevel && APP.user.targetLevel !== 'ALL') ? APP.user.targetLevel : '';
+
+    var lvlFilterHtml = isAdmin
+      ? '<select id="searchLevelSelect" class="level-select">' +
+          '<option value="ALL"' + (sv.level === 'ALL' ? ' selected' : '') + '>Semua Level</option>' +
+          '<option value="N5"' + (sv.level === 'N5' ? ' selected' : '') + '>N5</option>' +
+          '<option value="N4"' + (sv.level === 'N4' ? ' selected' : '') + '>N4</option>' +
+          '<option value="N3"' + (sv.level === 'N3' ? ' selected' : '') + '>N3</option>' +
+          '<option value="N2"' + (sv.level === 'N2' ? ' selected' : '') + '>N2</option>' +
+          '<option value="N1"' + (sv.level === 'N1' ? ' selected' : '') + '>N1</option>' +
+        '</select>'
+      : (lockedLvl ? '<span class="locked-level-badge">' + ICONS.lock + ' Khusus Kelas ' + escapeHtml(lockedLvl) + '</span>' : '');
+
+    var bodyHtml = '';
+    if (sv.loading) {
+      bodyHtml = '<div class="loading-state"><div class="spinner"></div><div>Mencari materi di Google Sheets...</div></div>';
+    } else if (!data || !data.items || data.items.length === 0) {
+      bodyHtml = '<div class="celebration-card"><div class="meal-jp" style="color:var(--ink-muted);">検索</div><h2 style="margin-top:8px;">Materi Tidak Ditemukan</h2><p style="color:var(--ink-secondary); margin-top:6px;">Coba kata kunci Kanji, Hiragana, arti Indonesia, atau pola tata bahasa lain.</p></div>';
+    } else {
+      var cardsHtml = '';
+      for (var i = 0; i < data.items.length; i++) {
+        var it = data.items[i];
+        var isB = (it.itemType === 'Bunpou');
+        var mainTxt = isB ? it.pola : it.kanji;
+        var subTxt = isB ? it.penjelasan : (it.hiragana + ' — ' + it.arti);
+        var audioSp = isB ? extractJapaneseSpeechPart(it.contoh1) : it.kanji;
+        cardsHtml += '' +
+          '<article class="search-card ' + (isB ? 'bunpou-hit' : 'kotoba-hit') + '" data-action="search-open-detail" data-type="' + escapeHtml(it.itemType) + '" data-id="' + escapeHtml(it.itemId) + '">' +
+            '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">' +
+              '<div style="min-width:0; flex:1;">' +
+                '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:5px;">' +
+                  '<span class="pill-badge level">' + escapeHtml(it.level) + ' &bull; Day ' + escapeHtml(it.dayNumber) + '</span>' +
+                  '<span class="pill-badge">' + (isB ? 'Bunpou' : 'Kotoba') + '</span>' +
+                  (it.isHardMarked ? '<span class="pill-badge remed">Deck Pedas</span>' : '') +
+                '</div>' +
+                '<div class="jp-text" style="font-weight:800; font-size:1.12rem; color:var(--ink-primary);">' + escapeHtml(mainTxt) + '</div>' +
+                '<div style="font-size:0.84rem; color:var(--ink-secondary); margin-top:3px; line-height:1.5;">' + escapeHtml(subTxt.length > 140 ? (subTxt.slice(0, 140) + '...') : subTxt) + '</div>' +
+              '</div>' +
+              '<div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end; flex-shrink:0;">' +
+                (audioSp ? '<button type="button" class="icon-btn" data-action="speak-jp" data-text="' + escapeHtml(audioSp) + '" aria-label="Audio">' + ICONS.audio + '</button>' : '') +
+                '<span style="font-size:0.72rem; font-weight:700; color:var(--accent-shuiro);">Lihat Detail &rarr;</span>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+      }
+      var startNo = (data.page - 1) * data.limit + 1;
+      var endNo = Math.min(data.total, data.page * data.limit);
+      bodyHtml = '' +
+        '<div style="font-size:0.8rem; color:var(--ink-secondary); margin-bottom:10px;">Menampilkan <strong>' + startNo + '–' + endNo + '</strong> dari <strong>' + escapeHtml(data.total) + '</strong> materi (' + escapeHtml(data.kotobaTotal || 0) + ' Kotoba &bull; ' + escapeHtml(data.bunpouTotal || 0) + ' Bunpou). Ketuk kartu untuk melihat isi lengkap!</div>' +
+        '<div class="bunpou-list">' + cardsHtml + '</div>' +
+        '<div class="pagination-bar" style="margin-top:16px;">' +
+          '<div>Halaman <strong>' + escapeHtml(data.page) + ' / ' + escapeHtml(data.totalPages) + '</strong></div>' +
+          '<div class="pagination-btns">' +
+            '<button type="button" class="btn btn-outline btn-sm" data-action="search-page" data-dir="prev"' + (data.page <= 1 ? ' disabled' : '') + '>&larr; Sebelumnya</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" data-action="search-page" data-dir="next"' + (data.page >= data.totalPages ? ' disabled' : '') + '>Berikutnya &rarr;</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    container.innerHTML = '' +
+      '<div class="session-bar">' +
+        '<button type="button" class="icon-btn" data-action="nav-dashboard">' + ICONS.back + ' Meja Makan</button>' +
+        '<div class="session-title">Cari Materi &bull; Kamus Kotoba &amp; Bunpou</div>' +
+        '<span></span>' +
+      '</div>' +
+      '<div class="bunpou-toolbar">' +
+        '<form id="formGlobalMaterialSearch" style="display:flex; gap:8px; flex-wrap:wrap;" onsubmit="event.preventDefault();">' +
+          '<div class="search-input-wrap" style="flex:1; min-width:200px;">' + ICONS.search +
+            '<input type="search" id="globalSearchInput" class="form-control" placeholder="Ketik Kanji, Hiragana, arti, atau pola Bunpou..." value="' + escapeHtml(sv.query || '') + '" />' +
+          '</div>' +
+          lvlFilterHtml +
+          '<button type="submit" class="btn btn-primary">Cari</button>' +
+        '</form>' +
+        '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+          '<button type="button" class="admin-tab' + (sv.type === 'ALL' ? ' active' : '') + '" data-action="search-type" data-val="ALL">Semua</button>' +
+          '<button type="button" class="admin-tab' + (sv.type === 'Kotoba' ? ' active' : '') + '" data-action="search-type" data-val="Kotoba">Kotoba</button>' +
+          '<button type="button" class="admin-tab' + (sv.type === 'Bunpou' ? ' active' : '') + '" data-action="search-type" data-val="Bunpou">Bunpou</button>' +
+        '</div>' +
+      '</div>' +
+      bodyHtml;
+  }
+
+  /* ==================== CATATAN BUNPOU 24 JAM (文法 — MODE DAFTAR & FLASHCARD 3D) ==================== */
   function openBunpouNotes(initialDay) {
     closeDrawer();
     clearAutoAdvance();
@@ -4793,6 +5326,9 @@
             (qSearch ? 'Coba kata kunci pencarian lain atau pilih filter Semua Terbuka.' : 'Belum ada pola Bunpou di Day yang dipilih.') +
           '</p>' +
         '</div>';
+    } else if (bn.viewMode === 'flashcard') {
+      if (bn.flashIdx >= filtered.length) bn.flashIdx = 0;
+      cardsHtml = renderBunpouFlashcardHtml(filtered, bn.flashIdx, bn.flashFlipped, 'bn');
     } else {
       for (var j = 0; j < filtered.length; j++) {
         cardsHtml += renderBunpouCardHtml(filtered[j], j, filtered.length);
@@ -4803,14 +5339,20 @@
     container.innerHTML = '' +
       '<div class="session-bar">' +
         '<button type="button" class="icon-btn" data-action="nav-dashboard">' + ICONS.back + ' Meja Makan</button>' +
-        '<div class="session-title">Catatan Bunpou (文法) &bull; 24 Jam</div>' +
+        '<div class="session-title">Deck Bunpou (文法) &bull; 24 Jam</div>' +
         '<button type="button" class="btn btn-outline btn-sm" data-action="bunpou-practice-ngemil">' + ICONS.cup + ' Latih di Ngemil</button>' +
       '</div>' +
       '<div class="banner-box info" style="margin-bottom:14px;">' +
-        'Bebas baca materi tata bahasa dari <strong>Day 1 s/d Day ' + escapeHtml(data.currentDay || 1) + '</strong> kapan saja (termasuk sambil menunggu Hirugohan jam 12:00 JST). Day berikutnya terbuka otomatis setelah lulus Bangohan.' +
+        'Pelajari tata bahasa dari <strong>Day 1 s/d Day ' + escapeHtml(data.currentDay || 1) + '</strong> dalam <strong>Mode Daftar</strong> atau <strong>Flashcard Bolak-Balik 3D</strong> kapan saja!' +
       '</div>' +
       '<div class="bunpou-toolbar">' +
-        '<div class="bunpou-day-pills">' + pillsHtml + '</div>' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+          '<div class="bunpou-day-pills">' + pillsHtml + '</div>' +
+          '<div class="bunpou-mode-switch">' +
+            '<button type="button" class="bunpou-mode-btn' + (bn.viewMode !== 'flashcard' ? ' active' : '') + '" data-action="bn-view-mode" data-mode="list">Mode Daftar</button>' +
+            '<button type="button" class="bunpou-mode-btn' + (bn.viewMode === 'flashcard' ? ' active' : '') + '" data-action="bn-view-mode" data-mode="flashcard">' + ICONS.flip + ' Flashcard 3D</button>' +
+          '</div>' +
+        '</div>' +
         '<div style="display:flex; gap:8px; align-items:center;">' +
           '<input type="search" id="bunpouSearchInput" class="form-control" placeholder="Cari pola, arti, atau contoh kalimat Bunpou..." value="' + escapeHtml(bn.search || '') + '" />' +
         '</div>' +
@@ -4847,6 +5389,9 @@
         minScore: res.minScore || 80,
         phase: startPhase,
         bunpouList: bList,
+        bunpouMode: 'flashcard',
+        bunpouFlashIdx: 0,
+        bunpouFlashFlipped: false,
         questions: qList,
         idx: 0,
         correctCount: 0,
@@ -4877,21 +5422,30 @@
       var qCount = (s.questions || []).length;
       var resumingQuiz = (!s.resultData && (s.idx > 0 || s.answered) && s.idx < qCount);
       var ctaLabel = resumingQuiz ? ('Lanjutkan Tes Cicip (Soal ' + (s.idx + 1) + '/' + qCount + ')') : ('Mulai Tes Cicip (' + qCount + ' Soal)');
-      var cardsHtml = '';
-      for (var b = 0; b < bList.length; b++) {
-        cardsHtml += renderBunpouCardHtml(bList[b], b, bList.length);
+      var contentHtml = '';
+      if (s.bunpouMode === 'flashcard') {
+        contentHtml = renderBunpouFlashcardHtml(bList, s.bunpouFlashIdx || 0, Boolean(s.bunpouFlashFlipped), 'hiru-bn');
+      } else {
+        var cardsHtml = '';
+        for (var b = 0; b < bList.length; b++) {
+          cardsHtml += renderBunpouCardHtml(bList[b], b, bList.length);
+        }
+        contentHtml = '<div class="bunpou-list">' + cardsHtml + '</div>';
       }
       container.innerHTML = '' +
         '<div class="session-bar">' +
           '<button type="button" class="icon-btn" data-action="nav-dashboard">' + ICONS.back + ' Meja Makan</button>' +
-          '<div class="session-title">Hirugohan &bull; Langkah 1: Materi Bunpou Day ' + escapeHtml(s.dayNumber) + '</div>' +
-          '<div style="font-size:0.8rem; font-weight:700; color:var(--accent-matcha);">' + bList.length + ' Pola</div>' +
+          '<div class="session-title">Hirugohan &bull; Langkah 1: Bunpou Day ' + escapeHtml(s.dayNumber) + '</div>' +
+          '<div class="bunpou-mode-switch">' +
+            '<button type="button" class="bunpou-mode-btn' + (s.bunpouMode === 'flashcard' ? ' active' : '') + '" data-action="hiru-bn-mode" data-mode="flashcard">Flashcard 3D</button>' +
+            '<button type="button" class="bunpou-mode-btn' + (s.bunpouMode !== 'flashcard' ? ' active' : '') + '" data-action="hiru-bn-mode" data-mode="list">Daftar</button>' +
+          '</div>' +
         '</div>' +
         '<div class="banner-box success" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">' +
-          '<div><strong>Langkah 1 dari 2 &mdash; Pahami Tata Bahasa Dulu!</strong> Baca pola &amp; contoh kalimat di bawah (putar audio bila perlu). Kalau sudah siap, lanjut ke <strong>Tes Cicip (' + qCount + ' soal)</strong>.</div>' +
+          '<div><strong>Langkah 1 dari 2 &mdash; Pahami Tata Bahasa Dulu!</strong> Latih dengan <strong>Flashcard 3D</strong> atau lihat <strong>Mode Daftar</strong> (' + bList.length + ' pola), lalu lanjut ke Tes Cicip.</div>' +
           '<button type="button" class="btn btn-primary" data-action="hiru-begin-quiz">' + ICONS.play + ' ' + escapeHtml(ctaLabel) + '</button>' +
         '</div>' +
-        '<div class="bunpou-list">' + cardsHtml + '</div>' +
+        contentHtml +
         '<div style="margin-top:20px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">' +
           '<button type="button" class="btn btn-primary btn-lg" data-action="hiru-begin-quiz">' + ICONS.play + ' ' + escapeHtml(resumingQuiz ? ctaLabel : ('Sudah Paham &rarr; ' + ctaLabel)) + '</button>' +
           '<button type="button" class="btn btn-outline btn-lg" data-action="nav-dashboard">Kembali ke Meja Makan</button>' +
@@ -5297,6 +5851,9 @@
         return;
       }
       ng.allCards = (res.cards || []).slice();
+      ng.kotobaCount = res.kotobaCount || 0;
+      ng.dueKotobaCount = res.dueKotobaCount || 0;
+      ng.bunpouCount = res.bunpouCount || 0;
       var flatQs = [];
       for (var i = 0; i < ng.allCards.length; i++) {
         var cQs = ng.allCards[i].questions || [];
@@ -5304,6 +5861,7 @@
       }
       ng.allQuestions = shuffleAntiConsecutiveClient(flatQs);
       ng.doneQuestionKeys = {};
+      ng.batchEvalMap = {};
       ng.phase = 'setup';
       renderNgemilView();
     }, function () {
@@ -5330,12 +5888,14 @@
     ng.currentBatchQuestions = batchQs;
     ng.batchTotalQ = batchQs.length;
     ng.batchDoneQ = 0;
+    ng.batchEvalMap = {};
     ng.retriedMap = {};
     ng.answered = false;
     ng.selectedOptIdx = -1;
     ng.lastWasCorrect = false;
     ng.batchStartMs = Date.now();
     ng.phase = 'mcq';
+    startQuestionTimer();
     renderNgemilView();
   }
 
@@ -5369,10 +5929,17 @@
     var q = ng.currentBatchQuestions[0];
     if (!q) return;
 
+    var elapsedMs = stopQuestionTimer();
     var isCorrect = (q.options[chosenIdx] === q.answerText);
+    var wasRetried = Boolean(ng.retriedMap[q.qKey]);
+    var evalInfo = previewAutoRating(q.itemType || 'Kotoba', isCorrect, elapsedMs, wasRetried);
+    ng.batchEvalMap = ng.batchEvalMap || {};
+    recordBatchEval(ng.batchEvalMap, (q.itemType || 'Kotoba') + ':' + q.itemId, evalInfo.rating, elapsedMs, isCorrect);
+
     ng.answered = true;
     ng.selectedOptIdx = chosenIdx;
     ng.lastWasCorrect = isCorrect;
+    ng.lastAutoInfo = evalInfo;
     renderNgemilView();
     if (isCorrect) {
       scheduleAutoAdvance(handleNgemilMcqNext, 800);
@@ -5395,10 +5962,12 @@
 
     ng.answered = false;
     ng.selectedOptIdx = -1;
+    ng.lastAutoInfo = null;
 
     if (ng.currentBatchQuestions.length === 0) {
       finishNgemilBatch();
     } else {
+      startQuestionTimer();
       renderNgemilView();
     }
   }
@@ -5456,21 +6025,65 @@
       return;
     }
 
-    // LAYAR SETUP PILIH JEDA PER 7/10/15/20 SOAL
+    // LAYAR SETUP PILIH JEDA PER 7/10/15/20 SOAL (+ DAFTAR ISI DECK PEDAS & JUMLAH KOTOBA REPETISI)
     if (ng.phase === 'setup') {
       var takeCnt = Math.min(ng.batchSize, remainingQuestions);
+      var repChipsHtml = '<div class="ngemil-rep-strip">' +
+        '<span class="ngemil-rep-chip">Kotoba Repetisi: <strong>' + escapeHtml(ng.kotobaCount || 0) + ' kata</strong></span>' +
+        ((!isPedas && (ng.dueKotobaCount || 0) > 0) ? '<span class="ngemil-rep-chip due">Prioritas Diulang: <strong>' + escapeHtml(ng.dueKotobaCount) + ' kata</strong></span>' : '') +
+        ((ng.bunpouCount || 0) > 0 ? '<span class="ngemil-rep-chip">Bunpou: <strong>' + escapeHtml(ng.bunpouCount) + ' pola</strong></span>' : '') +
+        '<span class="ngemil-rep-chip">Total: <strong>' + totalQuestions + ' soal</strong></span>' +
+      '</div>';
+
+      var pedasListHtml = '';
+      if (isPedas && ng.allCards.length > 0) {
+        var pRows = '';
+        for (var pi = 0; pi < ng.allCards.length; pi++) {
+          var pc = ng.allCards[pi];
+          var pIsB = (pc.itemType === 'Bunpou');
+          var pMain = pIsB ? pc.pola : pc.kanji;
+          var pSub = pIsB ? pc.penjelasan : (pc.hiragana + ' — ' + pc.arti);
+          var pAudio = pIsB ? extractJapaneseSpeechPart(pc.contoh1) : pc.kanji;
+          pRows += '' +
+            '<div class="break-kotoba-item">' +
+              '<div class="break-kotoba-main">' +
+                '<div class="break-kotoba-jp">' + escapeHtml(pMain) + ' <span class="pill-badge" style="font-size:0.66rem; padding:2px 7px;">Day ' + escapeHtml(pc.dayNumber || 1) + ' &bull; ' + (pIsB ? 'Bunpou' : 'Kotoba') + '</span></div>' +
+                '<div class="break-kotoba-sub">' + escapeHtml(pSub.length > 110 ? (pSub.slice(0, 110) + '...') : pSub) + '</div>' +
+              '</div>' +
+              '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+                (pAudio ? '<button type="button" class="icon-btn" data-action="speak-jp" data-text="' + escapeHtml(pAudio) + '" aria-label="Audio">' + ICONS.audio + '</button>' : '') +
+                '<button type="button" class="hard-mark-btn marked" data-action="pedas-remove-item" data-type="' + escapeHtml(pc.itemType || 'Kotoba') + '" data-id="' + escapeHtml(pc.itemId) + '">' + ICONS.pepper + ' Lepas</button>' +
+              '</div>' +
+            '</div>';
+        }
+        pedasListHtml = '' +
+          '<div class="pedas-preview-box">' +
+            '<div class="pedas-preview-head">' +
+              '<span>Daftar Isi Deck Pedas Anda (' + ng.allCards.length + ' materi)</span>' +
+              '<span>Klik "Lepas" jika sudah hafal</span>' +
+            '</div>' +
+            pRows +
+          '</div>';
+      }
+
       container.innerHTML = controlsHtml + '' +
         '<div class="celebration-card">' +
           '<div class="meal-jp" style="color:' + (isPedas ? 'var(--accent-shuiro)' : 'var(--accent-amber)') + ';">' + (isPedas ? '激辛チャレンジ' : 'おやつタイム') + '</div>' +
           '<h2 style="margin-top:8px;">' + escapeHtml(deckTitle) + ' &mdash; Pilihan Ganda 5 Arah</h2>' +
-          '<p style="color:var(--ink-secondary); margin-top:6px;">Tersedia <strong>' + totalCards + ' kartu (' + totalQuestions + ' soal)</strong> siap dilatih santai 24 jam tanpa mengubah jadwal SRS resmi. Pilih jeda per jumlah soal:</p>' +
+          '<p style="color:var(--ink-secondary); margin-top:6px;">' +
+            (isPedas
+              ? 'Berikut seluruh kotoba &amp; bunpou yang Anda tandai susah. Latih ulang 5 arah sampai mantap!'
+              : 'Tersedia <strong>' + escapeHtml(ng.kotobaCount || 0) + ' kotoba</strong> untuk direpetisi santai 24 jam tanpa mengubah jadwal SRS resmi.') +
+          '</p>' +
+          repChipsHtml +
           renderBatchSizePickerHtml(ng.batchSize, 'ngemil-pick-batch', remainingQuestions, 'soal') +
           '<div style="margin-top:14px;"><button type="button" class="btn ' + (isPedas ? 'btn-primary' : 'btn-dark') + ' btn-lg" data-action="ngemil-start-batch">' + ICONS.play + ' Mulai Latihan (' + takeCnt + ' Soal)</button></div>' +
+          pedasListHtml +
         '</div>';
       return;
     }
 
-    // LAYAR JEDA SESI BERANIMASI (PER 7/10/15/20 SOAL + DAFTAR KOTOBA + MARK DECK PEDAS)
+    // LAYAR JEDA SESI BERANIMASI (PER 7/10/15/20 SOAL + BADGE RATING SRS + MARK DECK PEDAS)
     if (ng.phase === 'batch_break') {
       var nextTake = Math.min(ng.batchSize, remainingQuestions);
       var brFooter = '' +
@@ -5487,8 +6100,9 @@
         totalCount: totalQuestions,
         unitLabel: 'Soal',
         title: 'Sesi ' + deckTitle + ' Selesai (' + doneQuestions + '/' + totalQuestions + ' Soal)',
-        subtitle: 'Durasi belajar Anda sudah dicatat ke Kalender Konsistensi! Anda bisa menandai atau melepas kartu dari Deck Pedas di bawah.',
+        subtitle: 'Durasi belajar Anda sudah dicatat ke Kalender Konsistensi! Cek badge penilaian (Easy/Good/Hard/Again) dan atur Deck Pedas di bawah.',
         batchCards: ng.currentBatchCards,
+        evalMap: ng.batchEvalMap,
         footerHtml: brFooter
       });
       return;
@@ -5508,6 +6122,7 @@
         title: 'Putaran ' + deckTitle + ' Tuntas 100%!',
         subtitle: 'Anda baru saja menuntaskan seluruh ' + totalQuestions + ' soal dari ' + totalCards + ' kartu tanpa mengubah jadwal SRS resmi.',
         batchCards: ng.currentBatchCards,
+        evalMap: ng.batchEvalMap,
         footerHtml: allFooter
       });
       return;
@@ -5520,11 +6135,7 @@
       return;
     }
     var pct = Math.round((ng.batchDoneQ / Math.max(1, ng.batchTotalQ)) * 100);
-    var ngAutoInfo = ng.answered
-      ? (ng.lastWasCorrect
-          ? { rating: 'Good', desc: 'Benar! Repetisi santai (SRS resmi tidak berubah)' }
-          : { rating: 'Again', desc: 'Salah — kartu disisipkan ulang 2–3 soal lagi' })
-      : null;
+    var ngAutoInfo = ng.answered ? (ng.lastAutoInfo || { rating: ng.lastWasCorrect ? 'Good' : 'Again', desc: ng.lastWasCorrect ? 'Benar!' : 'Salah — diulang 2–3 soal lagi' }) : null;
 
     container.innerHTML = controlsHtml + '' +
       '<div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--ink-secondary); margin-bottom:6px;">' +
@@ -5550,7 +6161,109 @@
       });
     }
     if (APP.admin.tab === 'Import') renderAdminView(false);
+    else if (APP.admin.tab === 'Users') loadAdminUsersAndInvites(false);
     else loadAdminMaterials(false);
+  }
+
+  function loadAdminUsersAndInvites(forceReload) {
+    if (!forceReload && APP.admin.usersList && APP.admin.inviteCodes) {
+      renderAdminView(false);
+      return;
+    }
+    APP.admin.usersLoading = true;
+    renderAdminView(false);
+    var doneCount = 0;
+    var finishBoth = function () {
+      doneCount++;
+      if (doneCount >= 2) {
+        APP.admin.usersLoading = false;
+        renderAdminView(false);
+      }
+    };
+    callServer('apiAdminListUsers', [APP.token], function (res) {
+      if (res && res.ok) APP.admin.usersList = res.users || [];
+      else showToast((res && res.error) || 'Gagal memuat daftar siswa.', 'error');
+      finishBoth();
+    }, finishBoth);
+    callServer('apiAdminListInviteCodes', [APP.token], function (res) {
+      if (res && res.ok) APP.admin.inviteCodes = res.codes || [];
+      else showToast((res && res.error) || 'Gagal memuat kode undangan.', 'error');
+      finishBoth();
+    }, finishBoth);
+  }
+
+  function renderAdminUsersPanelHtml() {
+    if (APP.admin.usersLoading) {
+      return '<div class="loading-state" style="padding:36px 12px;"><div class="spinner"></div><div>Memuat daftar siswa &amp; kode undangan...</div></div>';
+    }
+    var codes = APP.admin.inviteCodes || [];
+    var users = APP.admin.usersList || [];
+    var appUrl = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin.indexOf('http') === 0)
+      ? window.location.origin
+      : 'https://nihongotabemasu.vercel.app';
+
+    var codeRows = '';
+    for (var c = 0; c < codes.length; c++) {
+      var ic = codes[c];
+      var isAct = (ic.status === 'Active');
+      var stCls = isAct ? 'done' : (ic.status === 'Used' ? 'locked' : 'available');
+      codeRows += '' +
+        '<tr>' +
+          '<td><div class="invite-code-mono">' + escapeHtml(ic.code) + '</div><div class="cell-sub">' + escapeHtml(ic.codeId) + '</div></td>' +
+          '<td><span class="pill-badge level">' + escapeHtml(ic.targetLevel) + '</span> <span class="status-badge ' + stCls + '">' + escapeHtml(ic.status) + '</span></td>' +
+          '<td><div class="cell-sub" style="color:var(--ink-primary);">' + (ic.usedByEmail ? ('Dipakai: ' + escapeHtml(ic.usedByEmail)) : (ic.note ? escapeHtml(ic.note) : 'Belum dipakai')) + '</div><div class="cell-sub">' + escapeHtml(ic.createdAt) + '</div></td>' +
+          '<td><div class="row-actions">' +
+            (isAct ? '<button type="button" class="btn btn-outline btn-sm" data-action="copy-invite-msg" data-code="' + escapeHtml(ic.code) + '" data-lvl="' + escapeHtml(ic.targetLevel) + '">Salin WA</button>' : '') +
+            (isAct ? '<button type="button" class="btn btn-ghost-danger btn-sm" data-action="revoke-invite-code" data-id="' + escapeHtml(ic.codeId) + '">Cabut</button>' : '') +
+          '</div></td>' +
+        '</tr>';
+    }
+
+    var userRows = '';
+    for (var u = 0; u < users.length; u++) {
+      var usr = users[u];
+      var isMe = (APP.user && usr.email === APP.user.email);
+      var isBlocked = (usr.accountStatus === 'Blocked');
+      var lvlOpts = ['N5', 'N4', 'N3', 'N2', 'N1', 'ALL'].map(function (lv) {
+        return '<option value="' + lv + '"' + (usr.targetLevel === lv ? ' selected' : '') + '>' + lv + '</option>';
+      }).join('');
+      userRows += '' +
+        '<tr>' +
+          '<td><div class="cell-primary">' + escapeHtml(usr.displayName) + (usr.role === 'Admin' ? ' <span class="role-tag">Admin</span>' : '') + '</div><div class="cell-sub">' + escapeHtml(usr.email) + '</div></td>' +
+          '<td><div>Day <strong>' + escapeHtml(usr.currentDay) + '</strong> &bull; Streak ' + escapeHtml(usr.streak) + '</div><div class="cell-sub">' + (isBlocked ? '<span style="color:var(--accent-shuiro); font-weight:700;">Diblokir</span>' : '<span style="color:var(--accent-matcha); font-weight:700;">Aktif</span>') + '</div></td>' +
+          '<td><select class="level-select" id="usrLvl_' + u + '" data-email="' + escapeHtml(usr.email) + '">' + lvlOpts + '</select></td>' +
+          '<td><div class="row-actions">' +
+            '<button type="button" class="btn btn-dark btn-sm" data-action="admin-save-user" data-idx="' + u + '" data-email="' + escapeHtml(usr.email) + '" data-status="' + escapeHtml(usr.accountStatus) + '">Simpan Kelas</button>' +
+            (!isMe ? '<button type="button" class="btn ' + (isBlocked ? 'btn-matcha' : 'btn-ghost-danger') + ' btn-sm" data-action="admin-toggle-block" data-idx="' + u + '" data-email="' + escapeHtml(usr.email) + '" data-next="' + (isBlocked ? 'Active' : 'Blocked') + '">' + (isBlocked ? 'Aktifkan' : 'Blokir') + '</button>' : '') +
+          '</div></td>' +
+        '</tr>';
+    }
+
+    return '' +
+      '<div class="ai-extract-box">' +
+        '<div style="font-weight:800; font-size:0.95rem; margin-bottom:6px;">Buat Kode Undangan Sekali Pakai (Opsi A — Anti Sebar Link)</div>' +
+        '<p style="font-size:0.82rem; color:var(--ink-secondary); margin-bottom:12px;">Setiap kode hanya bisa dipakai daftar oleh <strong>1 orang</strong>, otomatis mengunci level kelas siswa, dan langsung hangus setelah dipakai.</p>' +
+        '<form id="formGenInvite" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;" onsubmit="event.preventDefault();">' +
+          '<select id="genInviteLevel" class="level-select">' +
+            '<option value="N4"' + (APP.admin.inviteLevel === 'N4' ? ' selected' : '') + '>Kelas N4</option>' +
+            '<option value="N5"' + (APP.admin.inviteLevel === 'N5' ? ' selected' : '') + '>Kelas N5</option>' +
+            '<option value="N3"' + (APP.admin.inviteLevel === 'N3' ? ' selected' : '') + '>Kelas N3</option>' +
+            '<option value="N2"' + (APP.admin.inviteLevel === 'N2' ? ' selected' : '') + '>Kelas N2</option>' +
+            '<option value="N1"' + (APP.admin.inviteLevel === 'N1' ? ' selected' : '') + '>Kelas N1</option>' +
+          '</select>' +
+          '<select id="genInviteCount" class="level-select">' +
+            '<option value="1">1 Kode</option><option value="5">5 Kode</option><option value="10">10 Kode</option>' +
+          '</select>' +
+          '<input type="text" id="genInviteNote" class="form-control" style="flex:1; min-width:160px;" placeholder="Catatan opsional (misal: Nama murid / Batch 1)" value="' + escapeHtml(APP.admin.inviteNote || '') + '" />' +
+          '<button type="submit" id="btnGenInvite" class="btn btn-primary">' + ICONS.plus + ' Buat Kode Undangan</button>' +
+        '</form>' +
+      '</div>' +
+      '<div style="font-weight:800; font-size:0.92rem; margin:16px 0 8px;">Daftar Kode Undangan (' + codes.length + ') &bull; Link Web: <code>' + escapeHtml(appUrl) + '</code></div>' +
+      (codes.length === 0
+        ? '<div class="banner-box">Belum ada kode undangan. Buat kode pertama di atas untuk mengundang siswa baru!</div>'
+        : '<div class="table-wrap"><table class="data-table"><thead><tr><th>Kode</th><th>Kelas &amp; Status</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody>' + codeRows + '</tbody></table></div>') +
+      '<div style="font-weight:800; font-size:0.92rem; margin:20px 0 8px;">Daftar Siswa &amp; Kontrol Kelas / Blokir (' + users.length + ' Akun)</div>' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th>Nama &amp; Email</th><th>Progres &amp; Status</th><th>Kelas Terkunci</th><th>Aksi</th></tr></thead><tbody>' + userRows + '</tbody></table></div>';
   }
 
   function getAdminCacheKey() {
@@ -5602,11 +6315,14 @@
         '<button type="button" class="admin-tab' + (tab === 'Bunpou' ? ' active' : '') + '" data-action="admin-tab" data-tab="Bunpou">Bunpou (' + escapeHtml(counts.bunpou) + ')</button>' +
         '<button type="button" class="admin-tab' + (tab === 'QuizHarian' ? ' active' : '') + '" data-action="admin-tab" data-tab="QuizHarian">Quiz Harian (' + escapeHtml(counts.quiz) + ')</button>' +
         '<button type="button" class="admin-tab' + (tab === 'Import' ? ' active' : '') + '" data-action="admin-tab" data-tab="Import">Import Massal &amp; AI PDF</button>' +
+        '<button type="button" class="admin-tab' + (tab === 'Users' ? ' active' : '') + '" data-action="admin-tab" data-tab="Users">Siswa &amp; Undangan</button>' +
       '</div>';
 
     var bodyHtml = '';
     if (tab === 'Import') {
       bodyHtml = renderBulkImportPanelHtml();
+    } else if (tab === 'Users') {
+      bodyHtml = renderAdminUsersPanelHtml();
     } else {
       var sesiSelectHtml = (tab === 'QuizHarian')
         ? '<select id="adminSesiFilter" class="level-select">' +
@@ -6191,6 +6907,8 @@
     s.selectedOptIdx = chosenIdx;
     s.lastWasCorrect = isCorrect;
     s.lastAutoInfo = previewAutoRating('Kotoba', isCorrect, elapsedMs, wasRetried);
+    s.batchEvalMap = s.batchEvalMap || {};
+    recordBatchEval(s.batchEvalMap, 'Kotoba:' + q.itemId, s.lastAutoInfo.rating, elapsedMs, isCorrect);
     s.pendingReviews.push({
       itemType: 'Kotoba',
       itemId: q.itemId,
@@ -6321,6 +7039,140 @@
       else forceRefreshData();
     } else if (action === 'nav-bunpou') {
       openBunpouNotes();
+    } else if (action === 'nav-search') {
+      openSearchView();
+    } else if (action === 'search-type') {
+      APP.searchView.type = el.getAttribute('data-val') || 'ALL';
+      APP.searchView.page = 1;
+      loadSearchResults(false);
+    } else if (action === 'search-page') {
+      APP.searchView.page = Math.max(1, APP.searchView.page + (el.getAttribute('data-dir') === 'next' ? 1 : -1));
+      loadSearchResults(false);
+    } else if (action === 'search-open-detail') {
+      if (e.target.closest('[data-action="speak-jp"]')) return;
+      openSearchItemDetailModal(el.getAttribute('data-type'), el.getAttribute('data-id'));
+    } else if (action === 'bn-view-mode') {
+      APP.bunpouNotes.viewMode = (el.getAttribute('data-mode') === 'flashcard') ? 'flashcard' : 'list';
+      APP.bunpouNotes.flashFlipped = false;
+      renderBunpouNotesView();
+    } else if (action === 'bn-flash-flip') {
+      if (e.target.closest('[data-action="speak-jp"]') || e.target.closest('[data-action="toggle-hard-mark"]')) return;
+      APP.bunpouNotes.flashFlipped = !APP.bunpouNotes.flashFlipped;
+      renderBunpouNotesView();
+    } else if (action === 'bn-flash-prev') {
+      APP.bunpouNotes.flashIdx = Math.max(0, (APP.bunpouNotes.flashIdx || 0) - 1);
+      APP.bunpouNotes.flashFlipped = false;
+      renderBunpouNotesView();
+    } else if (action === 'bn-flash-next') {
+      var bnTot = (APP.bunpouNotes.data && APP.bunpouNotes.data.items) ? APP.bunpouNotes.data.items.length : 1;
+      APP.bunpouNotes.flashIdx = Math.min(Math.max(0, bnTot - 1), (APP.bunpouNotes.flashIdx || 0) + 1);
+      APP.bunpouNotes.flashFlipped = false;
+      renderBunpouNotesView();
+    } else if (action === 'bn-flash-shuffle') {
+      if (APP.bunpouNotes.data && Array.isArray(APP.bunpouNotes.data.items)) {
+        APP.bunpouNotes.data.items = shuffleClientArray(APP.bunpouNotes.data.items);
+        APP.bunpouNotes.flashIdx = 0;
+        APP.bunpouNotes.flashFlipped = false;
+        renderBunpouNotesView();
+      }
+    } else if (action === 'hiru-bn-mode') {
+      if (APP.study && APP.study.mode === 'hirugohan') {
+        APP.study.bunpouMode = (el.getAttribute('data-mode') === 'list') ? 'list' : 'flashcard';
+        APP.study.bunpouFlashFlipped = false;
+        renderHirugohanView();
+      }
+    } else if (action === 'hiru-bn-flash-flip') {
+      if (e.target.closest('[data-action="speak-jp"]') || e.target.closest('[data-action="toggle-hard-mark"]')) return;
+      if (APP.study && APP.study.mode === 'hirugohan') {
+        APP.study.bunpouFlashFlipped = !APP.study.bunpouFlashFlipped;
+        renderHirugohanView();
+      }
+    } else if (action === 'hiru-bn-flash-prev') {
+      if (APP.study && APP.study.mode === 'hirugohan') {
+        APP.study.bunpouFlashIdx = Math.max(0, (APP.study.bunpouFlashIdx || 0) - 1);
+        APP.study.bunpouFlashFlipped = false;
+        renderHirugohanView();
+      }
+    } else if (action === 'hiru-bn-flash-next') {
+      if (APP.study && APP.study.mode === 'hirugohan') {
+        var hbLen = (APP.study.bunpouList || []).length;
+        APP.study.bunpouFlashIdx = Math.min(Math.max(0, hbLen - 1), (APP.study.bunpouFlashIdx || 0) + 1);
+        APP.study.bunpouFlashFlipped = false;
+        renderHirugohanView();
+      }
+    } else if (action === 'hiru-bn-flash-shuffle') {
+      if (APP.study && APP.study.mode === 'hirugohan' && Array.isArray(APP.study.bunpouList)) {
+        APP.study.bunpouList = shuffleClientArray(APP.study.bunpouList);
+        APP.study.bunpouFlashIdx = 0;
+        APP.study.bunpouFlashFlipped = false;
+        renderHirugohanView();
+      }
+    } else if (action === 'pedas-remove-item') {
+      var pType = el.getAttribute('data-type') || 'Kotoba';
+      var pId = el.getAttribute('data-id') || '';
+      el.disabled = true;
+      callServer('apiToggleHardMark', [APP.token, pType, pId, false], function (res) {
+        if (!res || !res.ok) {
+          el.disabled = false;
+          showToast((res && res.error) || 'Gagal melepas dari Deck Pedas.', 'error');
+          return;
+        }
+        APP.ngemil.allCards = APP.ngemil.allCards.filter(function (c) { return !(c.itemId === pId && (c.itemType || 'Kotoba') === pType); });
+        APP.ngemil.allQuestions = APP.ngemil.allQuestions.filter(function (q) { return !(q.itemId === pId && (q.itemType || 'Kotoba') === pType); });
+        if (pType === 'Kotoba') APP.ngemil.kotobaCount = Math.max(0, (APP.ngemil.kotobaCount || 0) - 1);
+        else APP.ngemil.bunpouCount = Math.max(0, (APP.ngemil.bunpouCount || 0) - 1);
+        if (APP.cache.dashboard) APP.cache.dashboard.hardDeckCount = Math.max(0, (APP.cache.dashboard.hardDeckCount || 0) - 1);
+        showToast('Dilepas dari Deck Pedas (激辛).', 'info');
+        renderNgemilView();
+      }, function () { el.disabled = false; });
+    } else if (action === 'copy-invite-msg') {
+      var cCode = el.getAttribute('data-code') || '';
+      var cLvl = el.getAttribute('data-lvl') || 'N4';
+      var cUrl = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin.indexOf('http') === 0) ? window.location.origin : 'https://nihongotabemasu.vercel.app';
+      var waMsg = 'Undangan Nihongo Tabemasu (Kelas ' + cLvl + ')\nLink: ' + cUrl + '\nKode Undangan (1x pakai): ' + cCode + '\nPilih tab Daftar Baru dan masukkan kode di atas.';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(waMsg).then(function () {
+          showToast('Pesan undangan WhatsApp (' + cCode + ') disalin!', 'success');
+        }, function () {
+          openModal('Salin Pesan Undangan', '<textarea class="form-control" rows="5" readonly>' + escapeHtml(waMsg) + '</textarea>', '<button type="button" class="btn btn-dark" data-action="close-modal">Tutup</button>');
+        });
+      } else {
+        openModal('Salin Pesan Undangan', '<textarea class="form-control" rows="5" readonly>' + escapeHtml(waMsg) + '</textarea>', '<button type="button" class="btn btn-dark" data-action="close-modal">Tutup</button>');
+      }
+    } else if (action === 'revoke-invite-code') {
+      var revId = el.getAttribute('data-id') || '';
+      el.disabled = true;
+      callServer('apiAdminRevokeInviteCode', [APP.token, revId], function (res) {
+        if (!res || !res.ok) { el.disabled = false; showToast((res && res.error) || 'Gagal mencabut kode.', 'error'); return; }
+        showToast(res.message || 'Kode dicabut.', 'info');
+        loadAdminUsersAndInvites(true);
+      }, function () { el.disabled = false; });
+    } else if (action === 'admin-save-user') {
+      var uIdx = el.getAttribute('data-idx');
+      var uEmail = el.getAttribute('data-email');
+      var uStatus = el.getAttribute('data-status') || 'Active';
+      var lvlSel = document.getElementById('usrLvl_' + uIdx);
+      var newLvl = lvlSel ? lvlSel.value : 'N4';
+      el.disabled = true;
+      callServer('apiAdminUpdateUser', [APP.token, uEmail, newLvl, uStatus], function (res) {
+        el.disabled = false;
+        if (!res || !res.ok) { showToast((res && res.error) || 'Gagal menyimpan kelas siswa.', 'error'); return; }
+        showToast(res.message || 'Kelas siswa diperbarui!', 'success');
+        loadAdminUsersAndInvites(true);
+      }, function () { el.disabled = false; });
+    } else if (action === 'admin-toggle-block') {
+      var bIdx = el.getAttribute('data-idx');
+      var bEmail = el.getAttribute('data-email');
+      var bNext = el.getAttribute('data-next') || 'Blocked';
+      var bLvlSel = document.getElementById('usrLvl_' + bIdx);
+      var bLvl = bLvlSel ? bLvlSel.value : 'N4';
+      el.disabled = true;
+      callServer('apiAdminUpdateUser', [APP.token, bEmail, bLvl, bNext], function (res) {
+        el.disabled = false;
+        if (!res || !res.ok) { showToast((res && res.error) || 'Gagal memperbarui status akun.', 'error'); return; }
+        showToast(res.message || 'Status akun diperbarui.', bNext === 'Blocked' ? 'info' : 'success');
+        loadAdminUsersAndInvites(true);
+      }, function () { el.disabled = false; });
     } else if (action === 'bunpou-filter-day') {
       APP.bunpouNotes.filterDay = parseInt(el.getAttribute('data-day'), 10) || 0;
       loadBunpouNotes(false);
@@ -6553,6 +7405,7 @@
       APP.admin.tab = el.getAttribute('data-tab');
       APP.admin.page = 1;
       if (APP.admin.tab === 'Import') renderAdminView(false);
+      else if (APP.admin.tab === 'Users') loadAdminUsersAndInvites(false);
       else loadAdminMaterials(false);
     } else if (action === 'admin-page') {
       APP.admin.page = Math.max(1, APP.admin.page + (el.getAttribute('data-dir') === 'next' ? 1 : -1));
@@ -6582,7 +7435,32 @@
     if (e.target && e.target.id === 'formLogin') { e.preventDefault(); handleLoginSubmit(); }
     else if (e.target && e.target.id === 'formRegister') { e.preventDefault(); handleRegisterSubmit(); }
     else if (e.target && e.target.id === 'formConnectGasApi') { e.preventDefault(); handleConnectGasApiSubmit(); }
-    else if (e.target && e.target.id === 'formAdminSearch') {
+    else if (e.target && e.target.id === 'formGlobalMaterialSearch') {
+      e.preventDefault();
+      var gInp = document.getElementById('globalSearchInput');
+      APP.searchView.query = gInp ? gInp.value.trim() : '';
+      APP.searchView.page = 1;
+      loadSearchResults(false);
+    } else if (e.target && e.target.id === 'formGenInvite') {
+      e.preventDefault();
+      var gLvl = document.getElementById('genInviteLevel');
+      var gCnt = document.getElementById('genInviteCount');
+      var gNote = document.getElementById('genInviteNote');
+      var gBtn = document.getElementById('btnGenInvite');
+      APP.admin.inviteLevel = gLvl ? gLvl.value : 'N4';
+      APP.admin.inviteCount = gCnt ? parseInt(gCnt.value, 10) : 1;
+      APP.admin.inviteNote = gNote ? gNote.value.trim() : '';
+      if (gBtn) { gBtn.disabled = true; gBtn.textContent = 'Membuat kode...'; }
+      callServer('apiAdminGenerateInviteCodes', [APP.token, APP.admin.inviteLevel, APP.admin.inviteCount, APP.admin.inviteNote], function (res) {
+        if (gBtn) { gBtn.disabled = false; gBtn.innerHTML = ICONS.plus + ' Buat Kode Undangan'; }
+        if (!res || !res.ok) { showToast((res && res.error) || 'Gagal membuat kode undangan.', 'error'); return; }
+        APP.admin.inviteNote = '';
+        showToast(res.message || 'Kode undangan berhasil dibuat!', 'success');
+        loadAdminUsersAndInvites(true);
+      }, function () {
+        if (gBtn) { gBtn.disabled = false; gBtn.innerHTML = ICONS.plus + ' Buat Kode Undangan'; }
+      });
+    } else if (e.target && e.target.id === 'formAdminSearch') {
       e.preventDefault();
       var inp = document.getElementById('adminSearchInput');
       var dayInp = document.getElementById('adminDayFilter');
@@ -6610,6 +7488,10 @@
     if (!e.target) return;
     if (e.target.id === 'globalLevelSelect' || e.target.id === 'mobileLevelSelect') {
       handleLevelChange(e.target.value);
+    } else if (e.target.id === 'searchLevelSelect') {
+      APP.searchView.level = e.target.value || 'ALL';
+      APP.searchView.page = 1;
+      loadSearchResults(false);
     } else if (e.target.id === 'ngemilSortSelect') {
       APP.ngemil.sortMode = e.target.value === 'random' ? 'random' : 'weakest';
       loadNgemilDeck();

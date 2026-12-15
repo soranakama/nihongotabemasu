@@ -14,7 +14,8 @@ var SHEET_NAMES = {
   PROGRESS: 'UserProgress',
   DAILYLOG: 'DailyLog',
   SESSIONSTATE: 'SessionState',
-  QUIZHARIAN: 'QuizHarian'
+  QUIZHARIAN: 'QuizHarian',
+  INVITECODES: 'InviteCodes'
 };
 
 /**
@@ -32,7 +33,8 @@ var COL_USERS = {
   CURRENT_DAY: 7,       // H: CurrentDay (1..N)
   LAST_DAY_DATE: 8,     // I: LastCompletedDayDate (yyyy-MM-dd JST)
   STREAK: 9,            // J: Streak (sinkron saat Check-out Harian)
-  JLPT_TARGET_DATE: 10  // K: JlptTargetDate (yyyy-MM-dd opsional target ujian JLPT)
+  JLPT_TARGET_DATE: 10, // K: JlptTargetDate (yyyy-MM-dd opsional target ujian JLPT)
+  ACCOUNT_STATUS: 11    // L: AccountStatus (Active / Blocked)
 };
 
 var COL_KOTOBA = {
@@ -124,18 +126,29 @@ var COL_QUIZ = {
   CREATED_AT: 12        // M: CreatedAt (JST)
 };
 
+var COL_INVITE = {
+  CODE_ID: 0,           // A: CodeID (INV-YYYYMM-XXX)
+  CODE: 1,              // B: Code (misal NT-N4-8K3P)
+  TARGET_LVL: 2,        // C: TargetLevel (N5..N1 / ALL)
+  STATUS: 3,            // D: Status (Active / Used / Revoked)
+  USED_BY: 4,           // E: UsedByEmail
+  NOTE: 5,              // F: Note (catatan nama/grup opsional)
+  CREATED_AT: 6         // G: CreatedAt (JST)
+};
+
 var VALID_LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1'];
 var VALID_QUIZ_SESI = ['SIANG', 'MALAM'];
 var VALID_QUIZ_TIPE = ['PARTIKEL', 'UBAH_BENTUK', 'BINTANG_JLPT', 'KONTEKS', 'BACA_KANJI'];
 
 var SHEET_COL_COUNTS = {};
-SHEET_COL_COUNTS[SHEET_NAMES.USERS] = 11;
+SHEET_COL_COUNTS[SHEET_NAMES.USERS] = 12;
 SHEET_COL_COUNTS[SHEET_NAMES.KOTOBA] = 10;
 SHEET_COL_COUNTS[SHEET_NAMES.BUNPOU] = 10;
 SHEET_COL_COUNTS[SHEET_NAMES.PROGRESS] = 16;
 SHEET_COL_COUNTS[SHEET_NAMES.DAILYLOG] = 12;
 SHEET_COL_COUNTS[SHEET_NAMES.SESSIONSTATE] = 10;
 SHEET_COL_COUNTS[SHEET_NAMES.QUIZHARIAN] = 13;
+SHEET_COL_COUNTS[SHEET_NAMES.INVITECODES] = 7;
 
 function getAppSpreadsheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -259,8 +272,8 @@ function setupDatabase() {
     var schemas = [
       {
         name: SHEET_NAMES.USERS,
-        headers: ['UserID', 'UserEmail', 'DisplayName', 'PinHash', 'Role', 'TargetLevel', 'CreatedAt', 'CurrentDay', 'LastCompletedDayDate', 'Streak', 'JlptTargetDate'],
-        widths: [150, 220, 160, 200, 95, 100, 165, 105, 155, 85, 130]
+        headers: ['UserID', 'UserEmail', 'DisplayName', 'PinHash', 'Role', 'TargetLevel', 'CreatedAt', 'CurrentDay', 'LastCompletedDayDate', 'Streak', 'JlptTargetDate', 'AccountStatus'],
+        widths: [150, 220, 160, 200, 95, 100, 165, 105, 155, 85, 130, 115]
       },
       {
         name: SHEET_NAMES.KOTOBA,
@@ -291,6 +304,11 @@ function setupDatabase() {
         name: SHEET_NAMES.QUIZHARIAN,
         headers: ['ID', 'DayNumber', 'Sesi', 'TipeSoal', 'Pertanyaan', 'OpsiA', 'OpsiB', 'OpsiC', 'OpsiD', 'JawabanBenar', 'Pembahasan', 'Level', 'CreatedAt'],
         widths: [150, 95, 85, 130, 320, 150, 150, 150, 150, 105, 320, 75, 165]
+      },
+      {
+        name: SHEET_NAMES.INVITECODES,
+        headers: ['CodeID', 'Code', 'TargetLevel', 'Status', 'UsedByEmail', 'Note', 'CreatedAt'],
+        widths: [150, 150, 105, 95, 210, 200, 165]
       }
     ];
 

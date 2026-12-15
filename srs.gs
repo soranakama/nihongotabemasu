@@ -525,25 +525,23 @@ function loadAllQuizHarian_() {
 }
 
 function getDayQuizList_(allQuiz, dayNum, sesi, targetLevel) {
-  var byDayAndLvl = [];
-  var byDayAll = [];
+  var matched = [];
   for (var i = 0; i < allQuiz.length; i++) {
     var q = allQuiz[i];
     if (q.dayNumber === dayNum && q.sesi === sesi) {
-      byDayAll.push(q);
       if (targetLevel === 'ALL' || q.level === targetLevel) {
-        byDayAndLvl.push(q);
+        matched.push(q);
       }
     }
   }
-  return (byDayAndLvl.length > 0) ? byDayAndLvl : byDayAll;
+  return matched;
 }
 
 /**
  * MENU ULANG / LEFTOVERS (Otomatis dari Kesalahan / Respon > 3 dtk di Makan Pagi)
  * Mengambil 5-10 kosakata dari UserProgress (FailCount > 0 atau AvgResponseMs > 3000)
  */
-function buildLeftoversQuestions_(todayJST, allKotoba, progressMap) {
+function buildLeftoversQuestions_(todayJST, allKotoba, progressMap, targetLevel) {
   var kotobaById = {};
   for (var i = 0; i < allKotoba.length; i++) {
     kotobaById[allKotoba[i].itemId] = allKotoba[i];
@@ -557,6 +555,7 @@ function buildLeftoversQuestions_(todayJST, allKotoba, progressMap) {
     if (prog.itemType !== 'Kotoba') continue;
     var card = kotobaById[prog.itemId];
     if (!card) continue;
+    if (targetLevel && targetLevel !== 'ALL' && card.level !== targetLevel) continue;
 
     var isWeak = (prog.failCount > 0) || (prog.avgResponseMs > 3000);
     if (!isWeak) continue;
@@ -612,33 +611,24 @@ function buildLeftoversQuestions_(todayJST, allKotoba, progressMap) {
  */
 function getDayKotobaList_(allKotoba, dayNum, targetLevel) {
   var byDayAndLvl = [];
-  var byDayAll = [];
   for (var i = 0; i < allKotoba.length; i++) {
     var k = allKotoba[i];
-    if (k.dayNumber === dayNum) {
-      byDayAll.push(k);
-      if (targetLevel === 'ALL' || k.level === targetLevel) {
-        byDayAndLvl.push(k);
-      }
+    if (k.dayNumber === dayNum && (targetLevel === 'ALL' || k.level === targetLevel)) {
+      byDayAndLvl.push(k);
     }
   }
-  var chosen = (byDayAndLvl.length > 0) ? byDayAndLvl : byDayAll;
-  return chosen.slice(0, MAX_KOTOBA_PER_DAY);
+  return byDayAndLvl.slice(0, MAX_KOTOBA_PER_DAY);
 }
 
 function getDayBunpouList_(allBunpou, dayNum, targetLevel) {
   var byDayAndLvl = [];
-  var byDayAll = [];
   for (var i = 0; i < allBunpou.length; i++) {
     var b = allBunpou[i];
-    if (b.dayNumber === dayNum) {
-      byDayAll.push(b);
-      if (targetLevel === 'ALL' || b.level === targetLevel) {
-        byDayAndLvl.push(b);
-      }
+    if (b.dayNumber === dayNum && (targetLevel === 'ALL' || b.level === targetLevel)) {
+      byDayAndLvl.push(b);
     }
   }
-  return (byDayAndLvl.length > 0) ? byDayAndLvl : byDayAll;
+  return byDayAndLvl;
 }
 
 /**
@@ -849,16 +839,22 @@ function buildDashboardPayload_(user, requestedViewDay) {
   var allKotoba = loadAllKotoba_();
   var allBunpou = loadAllBunpou_();
 
-  // Hitung jumlah hari tersedia di kurikulum & status setiap hari (Anti-Lompat Hari)
+  // Hitung jumlah hari tersedia di kurikulum & status setiap hari (Anti-Lompat Hari + Strict Level Lock)
   var maxDay = currentDay;
   var dayCounts = {};
+  var levelKotobaTotal = 0;
+  var levelBunpouTotal = 0;
   for (var i = 0; i < allKotoba.length; i++) {
+    if (targetLevel !== 'ALL' && allKotoba[i].level !== targetLevel) continue;
+    levelKotobaTotal++;
     var dK = allKotoba[i].dayNumber;
     if (dK > maxDay) maxDay = dK;
     dayCounts[dK] = dayCounts[dK] || { kotoba: 0, bunpou: 0 };
     dayCounts[dK].kotoba++;
   }
   for (var j = 0; j < allBunpou.length; j++) {
+    if (targetLevel !== 'ALL' && allBunpou[j].level !== targetLevel) continue;
+    levelBunpouTotal++;
     var dB = allBunpou[j].dayNumber;
     if (dB > maxDay) maxDay = dB;
     dayCounts[dB] = dayCounts[dB] || { kotoba: 0, bunpou: 0 };
@@ -891,7 +887,7 @@ function buildDashboardPayload_(user, requestedViewDay) {
   var allQuiz = loadAllQuizHarian_();
   var siangQuizList = getDayQuizList_(allQuiz, selectedDay, 'SIANG', targetLevel);
   var malamQuizList = getDayQuizList_(allQuiz, selectedDay, 'MALAM', targetLevel);
-  var leftoversPreview = buildLeftoversQuestions_(todayJST, allKotoba, progressMap);
+  var leftoversPreview = buildLeftoversQuestions_(todayJST, allKotoba, progressMap, targetLevel);
   var sess = getSessionStateForUser_(user.email, todayJST, selectedDay);
 
   var asaDone = isReviewDay ? true : daily.todayLog.asagohanDone;
@@ -899,28 +895,42 @@ function buildDashboardPayload_(user, requestedViewDay) {
   var banDone = isReviewDay ? true : daily.todayLog.bangohanDone;
   var jstClock = getJstClockInfo_();
 
-  // Hitung jumlah materi yang sudah dipelajari (Deck Ngemil) & kartu bertanda susah (Deck Pedas)
-  var learnedIdMap = {};
-  var hardDeckCount = 0;
-  for (var lp = 0; lp < pKeys.length; lp++) {
-    learnedIdMap[pKeys[lp]] = true;
-    if (progressMap[pKeys[lp]].isHardMarked) hardDeckCount++;
-  }
+  // Hitung jumlah Kotoba/Bunpou repetisi (Deck Ngemil) & kartu susah (Deck Pedas) patuh Strict Level Lock
+  var flashDoneSet = {};
   for (var lf = 0; lf < sess.flashDoneIds.length; lf++) {
-    learnedIdMap['Kotoba:' + sess.flashDoneIds[lf]] = true;
+    flashDoneSet[sess.flashDoneIds[lf]] = true;
   }
-  var ngemilCount = Object.keys(learnedIdMap).length;
+  var ngemilKotobaCount = 0;
+  var ngemilDueKotobaCount = 0;
+  var ngemilBunpouCount = 0;
+  var hardDeckCount = 0;
+  for (var nk = 0; nk < allKotoba.length; nk++) {
+    var kIt = allKotoba[nk];
+    if (targetLevel !== 'ALL' && kIt.level !== targetLevel) continue;
+    var kPr = progressMap['Kotoba:' + kIt.itemId];
+    if (kPr && kPr.isHardMarked) hardDeckCount++;
+    var kLearned = Boolean(kPr || flashDoneSet[kIt.itemId] || kIt.dayNumber < currentDay);
+    if (kLearned) {
+      ngemilKotobaCount++;
+      var isDueOrWeak = !kPr || (kPr.status !== 'Mastered' && (!kPr.nextReview || kPr.nextReview <= todayJST || kPr.failCount > 0 || kPr.srsStage <= 2));
+      if (isDueOrWeak) ngemilDueKotobaCount++;
+    }
+  }
+  for (var nb = 0; nb < allBunpou.length; nb++) {
+    var bIt = allBunpou[nb];
+    if (targetLevel !== 'ALL' && bIt.level !== targetLevel) continue;
+    var bPr = progressMap['Bunpou:' + bIt.itemId];
+    if (bPr && bPr.isHardMarked) hardDeckCount++;
+    var bLearned = Boolean(bPr || bIt.dayNumber < currentDay);
+    if (bLearned) ngemilBunpouCount++;
+  }
+  var ngemilCount = ngemilKotobaCount + ngemilBunpouCount;
 
   var bunpouUnlockedCount = 0;
   for (var bu = 0; bu < allBunpou.length; bu++) {
     var bItem = allBunpou[bu];
     if (bItem.dayNumber <= currentDay && (targetLevel === 'ALL' || bItem.level === targetLevel)) {
       bunpouUnlockedCount++;
-    }
-  }
-  if (bunpouUnlockedCount === 0 && targetLevel !== 'ALL') {
-    for (var bu2 = 0; bu2 < allBunpou.length; bu2++) {
-      if (allBunpou[bu2].dayNumber <= currentDay) bunpouUnlockedCount++;
     }
   }
 
@@ -980,9 +990,12 @@ function buildDashboardPayload_(user, requestedViewDay) {
     todayXP: daily.todayLog.todayXP,
     todayStudyMinutes: daily.todayLog.studyMinutes || 0,
     masteredTotal: masteredTotal,
-    materialsTotal: allKotoba.length + allBunpou.length,
+    materialsTotal: levelKotobaTotal + levelBunpouTotal,
     learningTotal: learningTotal,
     ngemilCount: ngemilCount,
+    ngemilKotobaCount: ngemilKotobaCount,
+    ngemilDueKotobaCount: ngemilDueKotobaCount,
+    ngemilBunpouCount: ngemilBunpouCount,
     hardDeckCount: hardDeckCount,
     bunpouUnlockedCount: bunpouUnlockedCount,
     calendar: calendarData,
@@ -1530,8 +1543,8 @@ function apiStartBangohan(clientToken, requestedDay) {
       });
     }
 
-    // Integrasi Menu Ulang / Leftovers (5-10 kosakata FailCount > 0 atau AvgResponseMs > 3000 ms)
-    var leftoversQuestions = buildLeftoversQuestions_(todayJST, allKotoba, progressMap);
+    // Integrasi Menu Ulang / Leftovers (5-10 kosakata FailCount > 0 atau AvgResponseMs > 3000 ms, patuh level)
+    var leftoversQuestions = buildLeftoversQuestions_(todayJST, allKotoba, progressMap, targetLevel);
     var allQuestions = malamQuestions.concat(leftoversQuestions);
 
     return {
@@ -1800,6 +1813,7 @@ function apiStartNgemil(clientToken, filterType, sortMode, onlyHard) {
 
     var todayJST = getTodayJST_();
     var currentDay = session.user.currentDay || 1;
+    var targetLevel = session.user.targetLevel || 'ALL';
     var progressMap = buildUserProgressMap_(session.user.email);
     var todaySess = getSessionStateForUser_(session.user.email, todayJST, currentDay);
     var flashDoneSet = {};
@@ -1809,15 +1823,23 @@ function apiStartNgemil(clientToken, filterType, sortMode, onlyHard) {
 
     var fiveDirs = ['kanji_hira', 'kanji_arti', 'hira_arti', 'arti_kanji', 'arti_hira'];
     var cards = [];
+    var kotobaCount = 0;
+    var dueKotobaCount = 0;
+    var bunpouCount = 0;
 
     if (typeFilter === 'ALL' || typeFilter === 'Kotoba') {
       var allKotoba = loadAllKotoba_();
       for (var i = 0; i < allKotoba.length; i++) {
         var k = allKotoba[i];
+        if (targetLevel !== 'ALL' && k.level !== targetLevel) continue;
         var kProg = progressMap['Kotoba:' + k.itemId];
         var kMarked = Boolean(kProg && kProg.isHardMarked);
         var kLearned = Boolean(kProg || flashDoneSet[k.itemId] || k.dayNumber < currentDay);
         if (isHardOnly ? !kMarked : !kLearned) continue;
+
+        kotobaCount++;
+        var isDue = !kProg || (kProg.status !== 'Mastered' && (!kProg.nextReview || kProg.nextReview <= todayJST || kProg.failCount > 0 || kProg.srsStage <= 2));
+        if (isDue) dueKotobaCount++;
 
         var kQuestions = [];
         for (var d = 0; d < fiveDirs.length; d++) {
@@ -1840,7 +1862,9 @@ function apiStartNgemil(clientToken, filterType, sortMode, onlyHard) {
           audioText: k.kanji,
           srsStage: kProg ? kProg.srsStage : 0,
           status: kProg ? kProg.status : 'Latihan',
+          lastRating: kProg ? (kProg.lastRating || '') : '',
           weaknessScore: kProg ? kProg.weaknessScore : 2,
+          isDue: isDue,
           isHardMarked: kMarked,
           questions: kQuestions
         });
@@ -1851,11 +1875,13 @@ function apiStartNgemil(clientToken, filterType, sortMode, onlyHard) {
       var allBunpou = loadAllBunpou_();
       for (var j = 0; j < allBunpou.length; j++) {
         var b = allBunpou[j];
+        if (targetLevel !== 'ALL' && b.level !== targetLevel) continue;
         var bProg = progressMap['Bunpou:' + b.itemId];
         var bMarked = Boolean(bProg && bProg.isHardMarked);
         var bLearned = Boolean(bProg || b.dayNumber < currentDay);
         if (isHardOnly ? !bMarked : !bLearned) continue;
 
+        bunpouCount++;
         var bq = buildBunpouMcqQuestion_(b, allBunpou, false);
         bq.srsStage = bProg ? bProg.srsStage : 0;
         bq.status = bProg ? bProg.status : 'Dipahami';
@@ -1873,6 +1899,7 @@ function apiStartNgemil(clientToken, filterType, sortMode, onlyHard) {
           audioText: b.contoh1,
           srsStage: bProg ? bProg.srsStage : 0,
           status: bProg ? bProg.status : 'Dipahami',
+          lastRating: bProg ? (bProg.lastRating || '') : '',
           weaknessScore: bProg ? bProg.weaknessScore : 2,
           isHardMarked: bMarked,
           questions: [bq]
@@ -1894,6 +1921,9 @@ function apiStartNgemil(clientToken, filterType, sortMode, onlyHard) {
       onlyHard: isHardOnly,
       filterType: typeFilter,
       sortMode: sort,
+      kotobaCount: kotobaCount,
+      dueKotobaCount: dueKotobaCount,
+      bunpouCount: bunpouCount,
       totalCards: cards.length,
       cards: cards
     };
@@ -2181,12 +2211,6 @@ function apiGetBunpouNotes(clientToken, requestedDay) {
       if (targetLevel !== 'ALL' && b.level !== targetLevel) continue;
       unlockedAll.push(b);
     }
-    // Fallback jika filter level tidak punya data di Day terbuka
-    if (unlockedAll.length === 0 && targetLevel !== 'ALL') {
-      for (var f = 0; f < allBunpou.length; f++) {
-        if (allBunpou[f].dayNumber <= currentDay) unlockedAll.push(allBunpou[f]);
-      }
-    }
 
     var dayCountMap = {};
     var items = [];
@@ -2232,5 +2256,120 @@ function apiGetBunpouNotes(clientToken, requestedDay) {
     };
   } catch (err) {
     return { ok: false, error: err.message || 'Gagal memuat Catatan Bunpou.' };
+  }
+}
+
+/**
+ * ============================================================================
+ * API: KAMUS / CARI MATERI KOTOBA & BUNPOU (BACKEND SEARCH & PAGINATION v2.5)
+ * - Pencarian, filter tipe/level, dan paginasi 100% di backend.
+ * - Mematuhi Kunci Level JLPT Ketat: Siswa (Learner) hanya melihat level akunnya.
+ * ============================================================================
+ */
+function apiSearchStudyMaterials(clientToken, params) {
+  try {
+    var session = requireAuth_(clientToken);
+    var p = params || {};
+    var query = String(p.query || '').toLowerCase().trim();
+    var type = (p.type === 'Kotoba' || p.type === 'Bunpou') ? p.type : 'ALL';
+    var page = Math.max(1, parseInt(p.page, 10) || 1);
+    var limit = Math.max(5, Math.min(30, parseInt(p.limit, 10) || 15));
+
+    var isAdmin = (session.user.role === 'Admin');
+    var userLvl = String(session.user.targetLevel || 'ALL').toUpperCase().trim();
+    var lockedLevel = (!isAdmin && userLvl !== 'ALL') ? userLvl : '';
+    var effectiveLevel = lockedLevel || String(p.level || 'ALL').toUpperCase().trim();
+    if (['ALL', 'N5', 'N4', 'N3', 'N2', 'N1'].indexOf(effectiveLevel) === -1) {
+      effectiveLevel = 'ALL';
+    }
+
+    var progressMap = buildUserProgressMap_(session.user.email);
+    var results = [];
+    var kotobaTotal = 0;
+    var bunpouTotal = 0;
+
+    if (type === 'ALL' || type === 'Kotoba') {
+      var allK = loadAllKotoba_();
+      for (var i = 0; i < allK.length; i++) {
+        var k = allK[i];
+        if (effectiveLevel !== 'ALL' && k.level !== effectiveLevel) continue;
+        if (query) {
+          var hayK = (k.kanji + ' ' + k.hiragana + ' ' + k.arti + ' ' + k.contoh + ' day ' + k.dayNumber).toLowerCase();
+          if (hayK.indexOf(query) === -1) continue;
+        }
+        kotobaTotal++;
+        var kPr = progressMap['Kotoba:' + k.itemId];
+        results.push({
+          itemType: 'Kotoba',
+          itemId: k.itemId,
+          kanji: k.kanji,
+          hiragana: k.hiragana,
+          arti: k.arti,
+          contoh: k.contoh,
+          level: k.level,
+          dayNumber: k.dayNumber,
+          srsStage: kPr ? kPr.srsStage : 0,
+          status: kPr ? kPr.status : 'New',
+          lastRating: kPr ? (kPr.lastRating || '') : '',
+          isHardMarked: Boolean(kPr && kPr.isHardMarked)
+        });
+      }
+    }
+
+    if (type === 'ALL' || type === 'Bunpou') {
+      var allB = loadAllBunpou_();
+      for (var j = 0; j < allB.length; j++) {
+        var b = allB[j];
+        if (effectiveLevel !== 'ALL' && b.level !== effectiveLevel) continue;
+        if (query) {
+          var hayB = (b.pola + ' ' + b.penjelasan + ' ' + b.contoh1 + ' ' + b.contoh2 + ' day ' + b.dayNumber).toLowerCase();
+          if (hayB.indexOf(query) === -1) continue;
+        }
+        bunpouTotal++;
+        var bPr = progressMap['Bunpou:' + b.itemId];
+        results.push({
+          itemType: 'Bunpou',
+          itemId: b.itemId,
+          pola: b.pola,
+          penjelasan: b.penjelasan,
+          contoh1: b.contoh1,
+          contoh2: b.contoh2,
+          level: b.level,
+          dayNumber: b.dayNumber,
+          srsStage: bPr ? bPr.srsStage : 0,
+          status: bPr ? bPr.status : 'New',
+          lastRating: bPr ? (bPr.lastRating || '') : '',
+          isHardMarked: Boolean(bPr && bPr.isHardMarked)
+        });
+      }
+    }
+
+    results.sort(function (a, b) {
+      if (a.dayNumber !== b.dayNumber) return a.dayNumber - b.dayNumber;
+      return a.itemType === b.itemType ? 0 : (a.itemType === 'Kotoba' ? -1 : 1);
+    });
+
+    var total = results.length;
+    var totalPages = Math.max(1, Math.ceil(total / limit));
+    if (page > totalPages) page = totalPages;
+    var offset = (page - 1) * limit;
+    var paged = results.slice(offset, offset + limit);
+
+    return {
+      ok: true,
+      query: p.query || '',
+      type: type,
+      effectiveLevel: effectiveLevel,
+      lockedLevel: lockedLevel,
+      page: page,
+      limit: limit,
+      total: total,
+      totalPages: totalPages,
+      kotobaTotal: kotobaTotal,
+      bunpouTotal: bunpouTotal,
+      items: paged
+    };
+  } catch (err) {
+    return { ok: false, error: err.message || 'Gagal mencari materi belajar.' };
   }
 }

@@ -43,6 +43,10 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
           Bunpou
         </button>
+        <button type="button" class="nav-btn" id="navBtnSearch" data-action="nav-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Cari Materi
+        </button>
         <button type="button" class="nav-btn" id="navBtnNgemil" data-action="nav-ngemil">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
           Ngemil
@@ -58,6 +62,7 @@
       </nav>
 
       <div class="topbar-actions">
+        <span id="lockedLevelBadge" class="locked-level-badge desktop-only hidden" title="Kelas level Anda dikunci oleh Pengajar"></span>
         <select id="globalLevelSelect" class="level-select desktop-only" aria-label="Filter Fokus Level JLPT">
           <option value="ALL">Level: Semua</option>
           <option value="N5">Level: N5</option>
@@ -179,7 +184,11 @@
             <div class="form-group">
               <label class="form-label" for="regPin">Buat PIN (6 Digit Angka)</label>
               <input type="password" id="regPin" class="form-control" placeholder="Contoh: 123456" inputmode="numeric" maxlength="6" pattern="\d{6}" required autocomplete="new-password" />
-              <div class="form-hint">PIN disimpan terenkripsi. Akun pertama otomatis mendapat peran Admin.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regInviteCode">Kode Undangan Sekali Pakai</label>
+              <input type="text" id="regInviteCode" class="form-control" placeholder="Contoh: NT-N4-8K3P" maxlength="32" autocomplete="off" style="text-transform:uppercase; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; letter-spacing:0.06em;" />
+              <div class="form-hint">Minta kode undangan unik dari Pengajar. Level kelas Anda otomatis mengikuti kode undangan dan kode langsung hangus setelah dipakai.</div>
             </div>
             <button type="submit" id="btnSubmitRegister" class="btn btn-dark btn-lg btn-full">
               Buat Akun &amp; Mulai Belajar
@@ -204,6 +213,9 @@
 
     <!-- Catatan Bunpou 24 Jam (文法) -->
     <section id="viewBunpou" class="session-wrap hidden"></section>
+
+    <!-- Cari Materi / Kamus Kotoba & Bunpou (24 Jam) -->
+    <section id="viewSearch" class="session-wrap hidden"></section>
 
     <!-- Leaderboard XP (Peringkat) -->
     <section id="viewLeaderboard" class="hidden"></section>
@@ -245,8 +257,9 @@
         <button type="button" class="icon-btn" data-action="close-drawer" aria-label="Tutup menu">Tutup</button>
       </div>
 
-      <div class="form-group">
+      <div class="form-group" id="mobileLevelWrap">
         <label class="form-label" for="mobileLevelSelect">Filter Fokus Level JLPT</label>
+        <div id="mobileLockedLevelBadge" class="locked-level-badge hidden" style="display:inline-flex; margin-bottom:4px;"></div>
         <select id="mobileLevelSelect" class="form-control">
           <option value="ALL">Semua Level (N5–N1)</option>
           <option value="N5">Fokus Level N5</option>
@@ -258,6 +271,7 @@
       </div>
 
       <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+        <button type="button" class="btn btn-outline btn-full" data-action="nav-search">Cari Materi (Kamus Kotoba &amp; Bunpou)</button>
         <button type="button" class="btn btn-outline btn-full" data-action="nav-bunpou">Buka Catatan Bunpou (文法)</button>
         <button type="button" id="mNavAdmin" class="btn btn-dark btn-full hidden" data-action="nav-admin">Buka Dapur Materi (Admin)</button>
         <button type="button" class="btn btn-outline btn-full" data-action="refresh-data">Sinkronkan Data Google Sheets</button>
