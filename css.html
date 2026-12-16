@@ -2815,4 +2815,100 @@
     color: #F1EDE6;
     border: 1px solid var(--border-strong);
   }
+
+  /* ==================== V2.7: INSTANT BOOT SYNC & LIVE PRESENCE MONITOR ==================== */
+  .icon-btn.is-syncing svg {
+    animation: spin 0.9s linear infinite;
+  }
+
+  .presence-monitor-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+
+  .presence-monitor-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .presence-count-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    background: var(--accent-matcha-soft);
+    color: var(--accent-matcha-dark);
+    border: 1px solid rgba(62, 107, 72, 0.3);
+  }
+
+  .presence-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .presence-dot.online {
+    background: #22C55E;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.24);
+    animation: presencePulse 2s ease-in-out infinite;
+  }
+
+  .presence-dot.recent {
+    background: var(--accent-amber);
+  }
+
+  .presence-dot.offline {
+    background: var(--border-strong);
+  }
+
+  @keyframes presencePulse {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.28); }
+    50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.06); }
+  }
+
+  .presence-active-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .presence-user-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-bento);
+    border: 1px solid var(--border-soft);
+  }
+
+  .presence-inline-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .presence-inline-tag.online { color: #16A34A; }
+  .presence-inline-tag.recent { color: var(--accent-amber); }
+  .presence-inline-tag.offline { color: var(--ink-muted); font-weight: 600; }
+
+  :root[data-theme="dark"] .presence-inline-tag.online { color: #4ADE80; }
 </style>

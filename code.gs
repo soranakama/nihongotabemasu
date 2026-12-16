@@ -55,6 +55,8 @@ function doPost(e) {
       apiAdminListInviteCodes: apiAdminListInviteCodes,
       apiAdminGenerateInviteCodes: apiAdminGenerateInviteCodes,
       apiAdminRevokeInviteCode: apiAdminRevokeInviteCode,
+      apiPingPresence: apiPingPresence,
+      apiAdminGetOnlinePresence: apiAdminGetOnlinePresence,
       apiListMaterials: apiListMaterials,
       apiGetNextMaterialId: apiGetNextMaterialId,
       apiSaveMaterial: apiSaveMaterial,
@@ -107,6 +109,7 @@ function apiBootstrap(clientToken) {
       };
     }
 
+    recordUserPresence_(session.user, 'Membuka Meja Makan');
     var dashboard = buildDashboardPayload_(session.user);
     return {
       ok: true,
@@ -127,9 +130,13 @@ function apiBootstrap(clientToken) {
 /**
  * Mengambil ulang data Dashboard Meja Makan (untuk tombol Refresh Data)
  */
-function apiGetDashboard(clientToken, viewDay) {
+function apiGetDashboard(clientToken, viewDay, forceClearCache) {
   try {
     var session = requireAuth_(clientToken);
+    if (forceClearCache) {
+      invalidateMaterialCache_();
+    }
+    recordUserPresence_(session.user, viewDay ? ('Melihat Day ' + viewDay) : 'Membuka Meja Makan');
     var dashboard = buildDashboardPayload_(session.user, viewDay);
     return {
       ok: true,

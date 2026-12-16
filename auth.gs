@@ -318,6 +318,7 @@ function apiRegister(displayName, email, pin, inviteCode) {
       }
 
       SpreadsheetApp.flush();
+      clearExecutionMemo_();
 
       newUser = {
         userId: userId,
@@ -387,6 +388,7 @@ function apiLogin(email, pin) {
           var uSheet = ensureSheetReady_(SHEET_NAMES.USERS);
           uSheet.getRange(fresh.rowIndex, COL_USERS.PIN_HASH + 1).setValue(activatedHash);
           SpreadsheetApp.flush();
+      clearExecutionMemo_();
           existing.pinHash = activatedHash;
           pinJustActivated = true;
         } else {
@@ -436,6 +438,7 @@ function apiUpdateTargetLevel(clientToken, targetLevel) {
       var sheet = ensureSheetReady_(SHEET_NAMES.USERS);
       sheet.getRange(found.rowIndex, COL_USERS.TARGET_LVL + 1).setValue(lvl);
       SpreadsheetApp.flush();
+      clearExecutionMemo_();
     } finally {
       lock.releaseLock();
     }
@@ -462,6 +465,7 @@ function apiAdminListUsers(clientToken) {
     requireAdmin_(clientToken);
     var sheet = ensureSheetReady_(SHEET_NAMES.USERS);
     var lastRow = sheet.getLastRow();
+    var presenceSnap = getOnlinePresenceSnapshot_();
     var users = [];
     if (lastRow > 1) {
       var rows = sheet.getRange(2, 1, lastRow - 1, 12).getDisplayValues();
@@ -469,6 +473,7 @@ function apiAdminListUsers(clientToken) {
         var r = rows[i];
         var em = String(r[COL_USERS.EMAIL] || '').toLowerCase().trim();
         if (!em) continue;
+        var pr = presenceSnap.byEmail[em] || null;
         users.push({
           userId: r[COL_USERS.USER_ID],
           email: em,
@@ -478,13 +483,60 @@ function apiAdminListUsers(clientToken) {
           currentDay: parseInt(r[COL_USERS.CURRENT_DAY], 10) || 1,
           streak: parseInt(r[COL_USERS.STREAK], 10) || 0,
           accountStatus: String(r[COL_USERS.ACCOUNT_STATUS] || '').trim() || 'Active',
-          createdAt: r[COL_USERS.CREATED_AT]
+          createdAt: r[COL_USERS.CREATED_AT],
+          presenceStatus: pr ? pr.status : 'offline',
+          presenceActivity: pr ? pr.activity : '',
+          presenceAgoSec: pr ? pr.agoSec : -1,
+          presenceLastSeenJST: pr ? pr.lastSeenJST : ''
         });
       }
     }
-    return { ok: true, users: users };
+    return {
+      ok: true,
+      users: users,
+      presence: {
+        onlineCount: presenceSnap.onlineCount,
+        recentCount: presenceSnap.recentCount,
+        activeList: presenceSnap.activeList
+      }
+    };
   } catch (err) {
     return { ok: false, error: err.message || 'Gagal memuat daftar siswa.' };
+  }
+}
+
+/**
+ * Heartbeat ringan berbasis RAM CacheService (0 penulisan ke Google Sheets)
+ */
+function apiPingPresence(clientToken, activityLabel) {
+  try {
+    var session = requireAuth_(clientToken);
+    recordUserPresence_(session.user, activityLabel || 'Membuka Meja Makan');
+    return { ok: true, ts: Date.now() };
+  } catch (err) {
+    return { ok: false, error: err.message || 'Gagal memperbarui status online.' };
+  }
+}
+
+/**
+ * Snapshot cepat khusus Admin untuk menyegarkan Live Monitor tanpa membaca ulang seluruh tab Sheets
+ */
+function apiAdminGetOnlinePresence(clientToken) {
+  try {
+    var session = requireAdmin_(clientToken);
+    recordUserPresence_(session.user, 'Memantau Dapur Materi (Admin)');
+    var snap = getOnlinePresenceSnapshot_();
+    return {
+      ok: true,
+      presence: {
+        onlineCount: snap.onlineCount,
+        recentCount: snap.recentCount,
+        activeList: snap.activeList,
+        checkedAtJST: getNowJST_()
+      }
+    };
+  } catch (err) {
+    return { ok: false, error: err.message || 'Gagal memuat status online.' };
   }
 }
 
@@ -511,6 +563,7 @@ function apiAdminUpdateUser(clientToken, targetEmail, newLevel, newStatus) {
       sheet.getRange(found.rowIndex, COL_USERS.TARGET_LVL + 1).setValue(lvl);
       sheet.getRange(found.rowIndex, COL_USERS.ACCOUNT_STATUS + 1).setValue(st);
       SpreadsheetApp.flush();
+      clearExecutionMemo_();
     } finally {
       lock.releaseLock();
     }
@@ -618,6 +671,7 @@ function apiAdminGenerateInviteCodes(clientToken, targetLevel, count, note) {
 
       sheet.getRange(sheet.getLastRow() + 1, 1, newRows.length, 7).setValues(newRows);
       SpreadsheetApp.flush();
+      clearExecutionMemo_();
     } finally {
       lock.releaseLock();
     }
@@ -658,6 +712,7 @@ function apiAdminRevokeInviteCode(clientToken, codeId) {
       if (targetRow === -1) return { ok: false, error: 'Kode undangan tidak ditemukan.' };
       sheet.getRange(targetRow, COL_INVITE.STATUS + 1).setValue('Revoked');
       SpreadsheetApp.flush();
+      clearExecutionMemo_();
     } finally {
       lock.releaseLock();
     }

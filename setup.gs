@@ -150,13 +150,214 @@ SHEET_COL_COUNTS[SHEET_NAMES.SESSIONSTATE] = 10;
 SHEET_COL_COUNTS[SHEET_NAMES.QUIZHARIAN] = 13;
 SHEET_COL_COUNTS[SHEET_NAMES.INVITECODES] = 7;
 
+var __SS_MEMO__ = null;
+var __VERIFIED_SHEETS__ = {};
+var __DISPLAY_ROWS_MEMO__ = {};
+var __MATERIAL_MEMO__ = {};
+
 function getAppSpreadsheet_() {
+  if (__SS_MEMO__) return __SS_MEMO__;
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (ss) return ss;
+  if (ss) {
+    __SS_MEMO__ = ss;
+    return ss;
+  }
   var props = PropertiesService.getScriptProperties();
   var ssId = props.getProperty('SPREADSHEET_ID');
-  if (ssId) return SpreadsheetApp.openById(ssId);
+  if (ssId) {
+    __SS_MEMO__ = SpreadsheetApp.openById(ssId);
+    return __SS_MEMO__;
+  }
   throw new Error('Spreadsheet tidak ditemukan. Pasang script di dalam Google Sheets (Bound Script) atau atur Script Property SPREADSHEET_ID.');
+}
+
+function clearExecutionMemo_(sheetName) {
+  if (sheetName) {
+    delete __DISPLAY_ROWS_MEMO__[sheetName];
+    delete __MATERIAL_MEMO__[sheetName];
+  } else {
+    __DISPLAY_ROWS_MEMO__ = {};
+    __MATERIAL_MEMO__ = {};
+  }
+}
+
+/**
+ * Chunked RAM CacheService (memecah payload > 85 KB agar aman di batas 100 KB/key GAS)
+ */
+var MATERIAL_CACHE_TTL_SEC = 1800; // 30 menit
+var CACHE_CHUNK_SIZE = 85000;
+var PRESENCE_CACHE_KEY = 'NT_ONLINE_PRESENCE_V1';
+var PRESENCE_TTL_SEC = 900;        // 15 menit (recent)
+var PRESENCE_ONLINE_MS = 180000;   // <= 3 menit = Online aktif
+
+function cachePutChunked_(prefix, dataObj, ttlSec) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var json = JSON.stringify(dataObj);
+    var chunks = [];
+    for (var pos = 0; pos < json.length; pos += CACHE_CHUNK_SIZE) {
+      chunks.push(json.substring(pos, pos + CACHE_CHUNK_SIZE));
+    }
+    if (chunks.length > 25) return false; // guard ekstrim
+    var payload = {};
+    payload[prefix + '_META'] = JSON.stringify({ n: chunks.length, ts: Date.now() });
+    for (var i = 0; i < chunks.length; i++) {
+      payload[prefix + '_' + i] = chunks[i];
+    }
+    var ttl = ttlSec || MATERIAL_CACHE_TTL_SEC;
+    if (typeof cache.putAll === 'function') {
+      cache.putAll(payload, ttl);
+    } else {
+      var ks = Object.keys(payload);
+      for (var k = 0; k < ks.length; k++) cache.put(ks[k], payload[ks[k]], ttl);
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function cacheGetChunked_(prefix) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var metaRaw = cache.get(prefix + '_META');
+    if (!metaRaw) return null;
+    var meta = JSON.parse(metaRaw);
+    if (!meta || !meta.n || meta.n <= 0) return null;
+    var keys = [];
+    for (var i = 0; i < meta.n; i++) keys.push(prefix + '_' + i);
+    var map = null;
+    if (typeof cache.getAll === 'function') {
+      map = cache.getAll(keys);
+    } else {
+      map = {};
+      for (var k = 0; k < keys.length; k++) {
+        var v = cache.get(keys[k]);
+        if (v !== null && v !== undefined) map[keys[k]] = v;
+      }
+    }
+    var joined = '';
+    for (var j = 0; j < keys.length; j++) {
+      if (!map || !map[keys[j]]) return null;
+      joined += map[keys[j]];
+    }
+    return JSON.parse(joined);
+  } catch (e) {
+    return null;
+  }
+}
+
+function invalidateMaterialCache_() {
+  clearExecutionMemo_();
+  try {
+    var cache = CacheService.getScriptCache();
+    var prefixes = ['NT_MAT_KOTOBA', 'NT_MAT_BUNPOU', 'NT_MAT_QUIZ'];
+    var keysToDrop = [];
+    for (var p = 0; p < prefixes.length; p++) {
+      var metaRaw = cache.get(prefixes[p] + '_META');
+      var cnt = 6;
+      if (metaRaw) {
+        try {
+          var m = JSON.parse(metaRaw);
+          if (m && m.n) cnt = Math.max(cnt, m.n);
+        } catch (e) {}
+      }
+      keysToDrop.push(prefixes[p] + '_META');
+      for (var i = 0; i < cnt; i++) keysToDrop.push(prefixes[p] + '_' + i);
+    }
+    if (typeof cache.removeAll === 'function') {
+      cache.removeAll(keysToDrop);
+    } else {
+      for (var k = 0; k < keysToDrop.length; k++) cache.remove(keysToDrop[k]);
+    }
+  } catch (e) {}
+}
+
+/**
+ * Live Presence Registry berbasis RAM CacheService (0 penulisan ke Google Sheets!)
+ */
+function recordUserPresence_(user, activityLabel) {
+  try {
+    if (!user || !user.email) return;
+    var cache = CacheService.getScriptCache();
+    var raw = cache.get(PRESENCE_CACHE_KEY);
+    var map = {};
+    if (raw) {
+      try { map = JSON.parse(raw) || {}; } catch (e) { map = {}; }
+    }
+    var nowMs = Date.now();
+    var cutoff = nowMs - (PRESENCE_TTL_SEC * 1000);
+    var keys = Object.keys(map);
+    for (var i = 0; i < keys.length; i++) {
+      if (!map[keys[i]] || (map[keys[i]].lastSeenMs || 0) < cutoff) {
+        delete map[keys[i]];
+      }
+    }
+    var em = String(user.email).toLowerCase().trim();
+    map[em] = {
+      email: em,
+      name: String(user.displayName || 'Pengguna').slice(0, 40),
+      role: String(user.role || 'Learner'),
+      targetLevel: String(user.targetLevel || 'ALL'),
+      currentDay: parseInt(user.currentDay, 10) || 1,
+      activity: String(activityLabel || 'Membuka Meja Makan').slice(0, 60),
+      lastSeenMs: nowMs,
+      lastSeenJST: getNowJST_()
+    };
+    cache.put(PRESENCE_CACHE_KEY, JSON.stringify(map), PRESENCE_TTL_SEC);
+  } catch (e) {}
+}
+
+function getOnlinePresenceSnapshot_() {
+  var nowMs = Date.now();
+  var map = {};
+  try {
+    var raw = CacheService.getScriptCache().get(PRESENCE_CACHE_KEY);
+    if (raw) map = JSON.parse(raw) || {};
+  } catch (e) { map = {}; }
+
+  var cutoff = nowMs - (PRESENCE_TTL_SEC * 1000);
+  var byEmail = {};
+  var activeList = [];
+  var onlineCount = 0;
+  var recentCount = 0;
+
+  var keys = Object.keys(map);
+  for (var i = 0; i < keys.length; i++) {
+    var rec = map[keys[i]];
+    if (!rec || !rec.lastSeenMs || rec.lastSeenMs < cutoff) continue;
+    var agoMs = Math.max(0, nowMs - rec.lastSeenMs);
+    var agoSec = Math.floor(agoMs / 1000);
+    var status = (agoMs <= PRESENCE_ONLINE_MS) ? 'online' : 'recent';
+    var enriched = {
+      email: rec.email,
+      name: rec.name || 'Pengguna',
+      role: rec.role || 'Learner',
+      targetLevel: rec.targetLevel || 'ALL',
+      currentDay: rec.currentDay || 1,
+      activity: rec.activity || 'Membuka aplikasi',
+      status: status,
+      agoSec: agoSec,
+      lastSeenJST: rec.lastSeenJST || ''
+    };
+    byEmail[rec.email] = enriched;
+    if (status === 'online') onlineCount++;
+    else recentCount++;
+    activeList.push(enriched);
+  }
+
+  activeList.sort(function (a, b) {
+    if (a.status !== b.status) return a.status === 'online' ? -1 : 1;
+    return a.agoSec - b.agoSec;
+  });
+
+  return {
+    nowMs: nowMs,
+    onlineCount: onlineCount,
+    recentCount: recentCount,
+    activeList: activeList,
+    byEmail: byEmail
+  };
 }
 
 function getTodayJST_() {
@@ -491,6 +692,9 @@ function seedInitialDataIfEmpty_(sheet, sheetName) {
 }
 
 function ensureSheetReady_(sheetName) {
+  if (__VERIFIED_SHEETS__[sheetName]) {
+    return __VERIFIED_SHEETS__[sheetName];
+  }
   var ss = getAppSpreadsheet_();
   var sheet = ss.getSheetByName(sheetName);
   var expectedCols = SHEET_COL_COUNTS[sheetName] || 9;
@@ -498,5 +702,6 @@ function ensureSheetReady_(sheetName) {
     setupDatabase();
     sheet = ss.getSheetByName(sheetName);
   }
+  if (sheet) __VERIFIED_SHEETS__[sheetName] = sheet;
   return sheet;
 }

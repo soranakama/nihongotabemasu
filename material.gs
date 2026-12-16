@@ -256,6 +256,7 @@ function apiSaveMaterial(clientToken, payload) {
       }
 
       SpreadsheetApp.flush();
+      invalidateMaterialCache_();
     } finally {
       lock.releaseLock();
     }
@@ -294,6 +295,7 @@ function apiDeleteMaterial(clientToken, type, id) {
       if (foundRow === -1) return { ok: false, error: 'Data ' + targetId + ' tidak ditemukan.' };
       sheet.deleteRow(foundRow);
       SpreadsheetApp.flush();
+      invalidateMaterialCache_();
     } finally {
       lock.releaseLock();
     }
@@ -405,6 +407,7 @@ function apiBulkImportMaterials(clientToken, type, rowsInput, skipDuplicates) {
       if (toInsert.length > 0) {
         sheet.getRange(sheet.getLastRow() + 1, 1, toInsert.length, colCount).setValues(toInsert);
         SpreadsheetApp.flush();
+        invalidateMaterialCache_();
         summary.imported = toInsert.length;
       }
     } finally {

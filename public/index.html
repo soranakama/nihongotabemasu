@@ -2839,6 +2839,102 @@
     color: #F1EDE6;
     border: 1px solid var(--border-strong);
   }
+
+  /* ==================== V2.7: INSTANT BOOT SYNC & LIVE PRESENCE MONITOR ==================== */
+  .icon-btn.is-syncing svg {
+    animation: spin 0.9s linear infinite;
+  }
+
+  .presence-monitor-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+
+  .presence-monitor-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .presence-count-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    background: var(--accent-matcha-soft);
+    color: var(--accent-matcha-dark);
+    border: 1px solid rgba(62, 107, 72, 0.3);
+  }
+
+  .presence-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .presence-dot.online {
+    background: #22C55E;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.24);
+    animation: presencePulse 2s ease-in-out infinite;
+  }
+
+  .presence-dot.recent {
+    background: var(--accent-amber);
+  }
+
+  .presence-dot.offline {
+    background: var(--border-strong);
+  }
+
+  @keyframes presencePulse {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.28); }
+    50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.06); }
+  }
+
+  .presence-active-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .presence-user-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-bento);
+    border: 1px solid var(--border-soft);
+  }
+
+  .presence-inline-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .presence-inline-tag.online { color: #16A34A; }
+  .presence-inline-tag.recent { color: var(--accent-amber); }
+  .presence-inline-tag.offline { color: var(--ink-muted); font-weight: 600; }
+
+  :root[data-theme="dark"] .presence-inline-tag.online { color: #4ADE80; }
 </style>
 
 </head>
@@ -3235,6 +3331,8 @@
       geminiChecked: false,
       usersList: null,
       inviteCodes: null,
+      presence: null,
+      presenceRefreshing: false,
       usersLoading: false,
       inviteLevel: 'N4',
       inviteCount: 1,
@@ -3670,6 +3768,97 @@
     }
   }
 
+  /* ==================== INSTANT BOOT CACHE (STALE-WHILE-REVALIDATE) & LIVE PRESENCE ==================== */
+  var BOOT_CACHE_KEY = 'nt_boot_cache_v1';
+  var PRESENCE_TIMER = null;
+  var LAST_PRESENCE_PING_MS = 0;
+
+  function saveBootSnapshot(token, user, dashboard) {
+    if (!token || !user || !dashboard) return;
+    try {
+      localStorage.setItem(BOOT_CACHE_KEY, JSON.stringify({
+        token: String(token),
+        savedAt: Date.now(),
+        user: user,
+        dashboard: dashboard
+      }));
+    } catch (e) {}
+  }
+
+  function loadBootSnapshot(token) {
+    if (!token) return null;
+    try {
+      var raw = localStorage.getItem(BOOT_CACHE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || parsed.token !== String(token)) return null;
+      if (!parsed.user || !parsed.dashboard) return null;
+      // Maksimal umur snapshot 24 jam
+      if (Date.now() - (parsed.savedAt || 0) > 86400000) return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function clearBootSnapshot() {
+    try { localStorage.removeItem(BOOT_CACHE_KEY); } catch (e) {}
+  }
+
+  function setTopbarSyncing(flag) {
+    var btn = document.getElementById('btnRefreshData');
+    if (btn) btn.classList.toggle('is-syncing', Boolean(flag));
+  }
+
+  function getCurrentActivityLabel() {
+    var v = APP.currentView || 'dashboard';
+    if (v === 'study' && APP.study) {
+      var dStr = APP.study.dayNumber ? (' (Day ' + APP.study.dayNumber + ')') : '';
+      if (APP.study.mode === 'asagohan') return 'Belajar Asagohan' + dStr;
+      if (APP.study.mode === 'hirugohan') return 'Latihan Hirugohan' + dStr;
+      if (APP.study.mode === 'bangohan') return 'Evaluasi Bangohan' + dStr;
+      return 'Sedang Belajar' + dStr;
+    }
+    if (v === 'ngemil') return (APP.ngemil && APP.ngemil.onlyHard) ? 'Latihan Deck Pedas' : 'Latihan Deck Ngemil';
+    if (v === 'bunpou') return 'Membaca Catatan Bunpou';
+    if (v === 'search') return 'Mencari Materi (Kamus)';
+    if (v === 'leaderboard') return 'Melihat Papan Peringkat';
+    if (v === 'admin') return 'Mengelola Dapur Materi';
+    var selD = (APP.cache && APP.cache.dashboard && APP.cache.dashboard.selectedDay) || '';
+    return selD ? ('Membuka Meja Makan (Day ' + selD + ')') : 'Membuka Meja Makan';
+  }
+
+  function sendPresencePing(force) {
+    if (!APP.user || !APP.token || !hasGasRuntime()) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    var now = Date.now();
+    if (!force && (now - LAST_PRESENCE_PING_MS < 25000)) return;
+    LAST_PRESENCE_PING_MS = now;
+    callServer('apiPingPresence', [APP.token, getCurrentActivityLabel()], function () {}, function () {});
+  }
+
+  function startPresenceHeartbeat() {
+    stopPresenceHeartbeat();
+    if (!APP.user || !APP.token) return;
+    PRESENCE_TIMER = setInterval(function () {
+      sendPresencePing(true);
+    }, 90000);
+  }
+
+  function stopPresenceHeartbeat() {
+    if (PRESENCE_TIMER) {
+      clearInterval(PRESENCE_TIMER);
+      PRESENCE_TIMER = null;
+    }
+  }
+
+  function formatAgoIndonesian(sec) {
+    if (sec < 0 || isNaN(sec)) return 'Offline';
+    if (sec < 45) return 'Baru saja';
+    var mins = Math.max(1, Math.round(sec / 60));
+    return mins + ' mnt lalu';
+  }
+
   /* ==================== BOOTSTRAP & AUTH ==================== */
   function initApp() {
     applyTheme(getSavedTheme(), false);
@@ -3677,16 +3866,35 @@
       switchView('preview');
       return;
     }
-    switchView('loading');
     APP.token = loadToken();
+    var cachedSnap = loadBootSnapshot(APP.token);
+    if (cachedSnap) {
+      // Instant Boot (< 50 ms) — tampilkan Meja Makan terakhir langsung sambil sinkronisasi background!
+      APP.user = cachedSnap.user;
+      APP.cache.dashboard = cachedSnap.dashboard;
+      if (cachedSnap.dashboard && cachedSnap.dashboard.calendar) APP.calendar.data = cachedSnap.dashboard.calendar;
+      startResetTimer(cachedSnap.dashboard.secondsUntilReset);
+      updateHeaderUserUI();
+      renderDashboard();
+      switchView('dashboard');
+      setTopbarSyncing(true);
+    } else {
+      switchView('loading');
+    }
+
     callServer('apiBootstrap', [APP.token], function (res) {
+      setTopbarSyncing(false);
       if (!res || !res.ok) {
-        showToast((res && res.error) || 'Gagal memuat aplikasi.', 'error');
-        switchView('auth');
+        if (!cachedSnap) {
+          showToast((res && res.error) || 'Gagal memuat aplikasi.', 'error');
+          switchView('auth');
+        }
         return;
       }
       if (!res.authenticated) {
         saveToken('');
+        clearBootSnapshot();
+        stopPresenceHeartbeat();
         switchView('auth');
         return;
       }
@@ -3694,12 +3902,18 @@
       APP.authMode = res.authMode || 'pin';
       saveToken(res.token);
       APP.cache.dashboard = res.dashboard;
+      if (res.dashboard && res.dashboard.calendar) APP.calendar.data = res.dashboard.calendar;
+      saveBootSnapshot(res.token, res.user, res.dashboard);
       startResetTimer(res.dashboard.secondsUntilReset);
       updateHeaderUserUI();
-      renderDashboard();
-      switchView('dashboard');
+      if (APP.currentView === 'loading' || APP.currentView === 'dashboard') {
+        renderDashboard();
+        if (APP.currentView !== 'dashboard') switchView('dashboard');
+      }
+      startPresenceHeartbeat();
     }, function () {
-      switchView('auth');
+      setTopbarSyncing(false);
+      if (!cachedSnap) switchView('auth');
     });
   }
 
@@ -3724,10 +3938,12 @@
       APP.cache.leaderboard = {};
       APP.cache.bunpouNotes = {};
       APP.cache.search = {};
+      saveBootSnapshot(res.token, res.user, res.dashboard);
       startResetTimer(res.dashboard.secondsUntilReset);
       updateHeaderUserUI();
       renderDashboard();
       switchView('dashboard');
+      startPresenceHeartbeat();
       showToast(res.message || ('Selamat datang kembali, ' + APP.user.displayName + '!'), 'success');
     }, function () {
       btn.disabled = false;
@@ -3759,10 +3975,12 @@
       APP.cache.leaderboard = {};
       APP.cache.bunpouNotes = {};
       APP.cache.search = {};
+      saveBootSnapshot(res.token, res.user, res.dashboard);
       startResetTimer(res.dashboard.secondsUntilReset);
       updateHeaderUserUI();
       renderDashboard();
       switchView('dashboard');
+      startPresenceHeartbeat();
       showToast(res.message || 'Akun berhasil dibuat!', 'success');
     }, function () {
       btn.disabled = false;
@@ -3772,6 +3990,8 @@
 
   function handleLogout() {
     saveToken('');
+    clearBootSnapshot();
+    stopPresenceHeartbeat();
     APP.user = null;
     APP.cache.dashboard = null;
     APP.cache.materials = {};
@@ -3823,7 +4043,10 @@
     APP.cache.search = {};
 
     var curViewDay = (APP.cache.dashboard && APP.cache.dashboard.selectedDay) || undefined;
-    callServer('apiGetDashboard', [APP.token, curViewDay], function (res) {
+    var clearServerCache = Boolean(APP.user && APP.user.role === 'Admin');
+    setTopbarSyncing(true);
+    callServer('apiGetDashboard', [APP.token, curViewDay, clearServerCache], function (res) {
+      setTopbarSyncing(false);
       if (btn) btn.disabled = false;
       if (!res || !res.ok) {
         showToast((res && res.error) || 'Gagal menyegarkan data.', 'error');
@@ -3831,6 +4054,7 @@
       }
       APP.user = res.user;
       APP.cache.dashboard = res.dashboard;
+      saveBootSnapshot(APP.token, res.user, res.dashboard);
       if (res.dashboard && res.dashboard.calendar) APP.calendar.data = res.dashboard.calendar;
       startResetTimer(res.dashboard.secondsUntilReset);
       updateHeaderUserUI();
@@ -6501,8 +6725,12 @@
       }
     };
     callServer('apiAdminListUsers', [APP.token], function (res) {
-      if (res && res.ok) APP.admin.usersList = res.users || [];
-      else showToast((res && res.error) || 'Gagal memuat daftar siswa.', 'error');
+      if (res && res.ok) {
+        APP.admin.usersList = res.users || [];
+        APP.admin.presence = res.presence || { onlineCount: 0, recentCount: 0, activeList: [] };
+      } else {
+        showToast((res && res.error) || 'Gagal memuat daftar siswa.', 'error');
+      }
       finishBoth();
     }, finishBoth);
     callServer('apiAdminListInviteCodes', [APP.token], function (res) {
@@ -6512,15 +6740,86 @@
     }, finishBoth);
   }
 
+  function refreshAdminPresenceOnly() {
+    if (!APP.user || APP.user.role !== 'Admin') return;
+    APP.admin.presenceRefreshing = true;
+    renderAdminView(false);
+    callServer('apiAdminGetOnlinePresence', [APP.token], function (res) {
+      APP.admin.presenceRefreshing = false;
+      if (!res || !res.ok) {
+        showToast((res && res.error) || 'Gagal menyegarkan status online.', 'error');
+        renderAdminView(false);
+        return;
+      }
+      APP.admin.presence = res.presence || { onlineCount: 0, recentCount: 0, activeList: [] };
+      // Sinkronkan status di tabel usersList secara langsung tanpa re-read Sheets
+      if (Array.isArray(APP.admin.usersList)) {
+        var byEm = {};
+        var actL = APP.admin.presence.activeList || [];
+        for (var i = 0; i < actL.length; i++) byEm[actL[i].email] = actL[i];
+        for (var j = 0; j < APP.admin.usersList.length; j++) {
+          var u = APP.admin.usersList[j];
+          var pr = byEm[u.email] || null;
+          u.presenceStatus = pr ? pr.status : 'offline';
+          u.presenceActivity = pr ? pr.activity : '';
+          u.presenceAgoSec = pr ? pr.agoSec : -1;
+        }
+      }
+      renderAdminView(false);
+      showToast('Status online diperbarui (' + (APP.admin.presence.onlineCount || 0) + ' sedang online).', 'info');
+    }, function () {
+      APP.admin.presenceRefreshing = false;
+      renderAdminView(false);
+    });
+  }
+
   function renderAdminUsersPanelHtml() {
     if (APP.admin.usersLoading) {
       return '<div class="loading-state" style="padding:36px 12px;"><div class="spinner"></div><div>Memuat daftar siswa &amp; kode undangan...</div></div>';
     }
     var codes = APP.admin.inviteCodes || [];
     var users = APP.admin.usersList || [];
+    var pres = APP.admin.presence || { onlineCount: 0, recentCount: 0, activeList: [] };
+    var activeList = pres.activeList || [];
     var appUrl = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin.indexOf('http') === 0)
       ? window.location.origin
       : 'https://nihongotabemasu.vercel.app';
+
+    var liveRowsHtml = '';
+    for (var p = 0; p < activeList.length; p++) {
+      var ac = activeList[p];
+      var isOn = (ac.status === 'online');
+      liveRowsHtml += '' +
+        '<div class="presence-user-row">' +
+          '<div style="display:flex; align-items:center; gap:9px; min-width:0; flex:1;">' +
+            '<span class="presence-dot ' + (isOn ? 'online' : 'recent') + '"></span>' +
+            '<div style="min-width:0;">' +
+              '<div style="font-weight:700; font-size:0.86rem;">' + escapeHtml(ac.name) + (ac.role === 'Admin' ? ' <span class="role-tag">Admin</span>' : '') + ' <span class="pill-badge level" style="margin-left:4px;">' + escapeHtml(ac.targetLevel) + ' &bull; Day ' + escapeHtml(ac.currentDay) + '</span></div>' +
+              '<div style="font-size:0.78rem; color:var(--ink-secondary); margin-top:2px;">' + escapeHtml(ac.activity || 'Membuka aplikasi') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="font-size:0.74rem; font-weight:700; color:' + (isOn ? 'var(--accent-matcha)' : 'var(--accent-amber)') + '; white-space:nowrap;">' +
+            (isOn ? 'Online' : 'Baru Aktif') + ' &bull; ' + escapeHtml(formatAgoIndonesian(ac.agoSec)) +
+          '</div>' +
+        '</div>';
+    }
+
+    var liveMonitorHtml = '' +
+      '<div class="presence-monitor-card">' +
+        '<div class="presence-monitor-head">' +
+          '<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">' +
+            '<span class="presence-count-pill"><span class="presence-dot online"></span> ' + escapeHtml(pres.onlineCount || 0) + ' Sedang Online</span>' +
+            ((pres.recentCount || 0) > 0 ? '<span class="pill-badge">' + escapeHtml(pres.recentCount) + ' Baru Saja Aktif</span>' : '') +
+            '<span style="font-size:0.78rem; color:var(--ink-secondary);">Live Monitor (RAM Cache &bull; 0 beban Sheets)</span>' +
+          '</div>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-action="admin-refresh-presence"' + (APP.admin.presenceRefreshing ? ' disabled' : '') + '>' +
+            (APP.admin.presenceRefreshing ? 'Menyegarkan...' : 'Segarkan Status') +
+          '</button>' +
+        '</div>' +
+        (activeList.length > 0
+          ? '<div class="presence-active-list">' + liveRowsHtml + '</div>'
+          : '<div style="font-size:0.82rem; color:var(--ink-secondary);">Belum ada pengguna lain yang terdeteksi aktif dalam 15 menit terakhir.</div>') +
+      '</div>';
 
     var codeRows = '';
     for (var c = 0; c < codes.length; c++) {
@@ -6547,9 +6846,15 @@
       var lvlOpts = ['N5', 'N4', 'N3', 'N2', 'N1', 'ALL'].map(function (lv) {
         return '<option value="' + lv + '"' + (usr.targetLevel === lv ? ' selected' : '') + '>' + lv + '</option>';
       }).join('');
+      var prSt = usr.presenceStatus || 'offline';
+      var prTxt = (prSt === 'online')
+        ? ('Online' + (usr.presenceActivity ? (' • ' + usr.presenceActivity) : ''))
+        : ((prSt === 'recent') ? formatAgoIndonesian(usr.presenceAgoSec) : 'Offline');
       userRows += '' +
         '<tr>' +
-          '<td><div class="cell-primary">' + escapeHtml(usr.displayName) + (usr.role === 'Admin' ? ' <span class="role-tag">Admin</span>' : '') + '</div><div class="cell-sub">' + escapeHtml(usr.email) + '</div></td>' +
+          '<td><div class="cell-primary">' + escapeHtml(usr.displayName) + (usr.role === 'Admin' ? ' <span class="role-tag">Admin</span>' : '') +
+            '<span class="presence-inline-tag ' + escapeHtml(prSt) + '"><span class="presence-dot ' + escapeHtml(prSt) + '"></span>' + escapeHtml(prTxt) + '</span>' +
+          '</div><div class="cell-sub">' + escapeHtml(usr.email) + '</div></td>' +
           '<td><div>Day <strong>' + escapeHtml(usr.currentDay) + '</strong> &bull; Streak ' + escapeHtml(usr.streak) + '</div><div class="cell-sub">' + (isBlocked ? '<span style="color:var(--accent-shuiro); font-weight:700;">Diblokir</span>' : '<span style="color:var(--accent-matcha); font-weight:700;">Aktif</span>') + '</div></td>' +
           '<td><select class="level-select" id="usrLvl_' + u + '" data-email="' + escapeHtml(usr.email) + '">' + lvlOpts + '</select></td>' +
           '<td><div class="row-actions">' +
@@ -6559,7 +6864,7 @@
         '</tr>';
     }
 
-    return '' +
+    return liveMonitorHtml + '' +
       '<div class="ai-extract-box">' +
         '<div style="font-weight:800; font-size:0.95rem; margin-bottom:6px;">Buat Kode Undangan Sekali Pakai (Opsi A — Anti Sebar Link)</div>' +
         '<p style="font-size:0.82rem; color:var(--ink-secondary); margin-bottom:12px;">Setiap kode hanya bisa dipakai daftar oleh <strong>1 orang</strong>, otomatis mengunci level kelas siswa, dan langsung hangus setelah dipakai.</p>' +
@@ -7459,6 +7764,8 @@
       } else {
         openModal('Salin Pesan Undangan', '<textarea class="form-control" rows="5" readonly>' + escapeHtml(waMsg) + '</textarea>', '<button type="button" class="btn btn-dark" data-action="close-modal">Tutup</button>');
       }
+    } else if (action === 'admin-refresh-presence') {
+      refreshAdminPresenceOnly();
     } else if (action === 'revoke-invite-code') {
       var revId = el.getAttribute('data-id') || '';
       el.disabled = true;
@@ -7914,6 +8221,12 @@
       if (s.mode === 'asagohan') handleAsagohanMcqNext();
       else if (s.mode === 'hirugohan') handleHirugohanMcqNext();
       else if (s.mode === 'bangohan') handleBangohanMcqNext();
+    }
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && APP.user) {
+      sendPresencePing(false);
     }
   });
 

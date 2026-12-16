@@ -81,12 +81,28 @@ function safeJsonParseArray_(str) {
   }
 }
 
-function getSheetRowsDisplay_(sheetName) {
+function getSheetRowsDisplay_(sheetName, skipMemo) {
+  if (!skipMemo && __DISPLAY_ROWS_MEMO__[sheetName]) {
+    return __DISPLAY_ROWS_MEMO__[sheetName];
+  }
+  var sheet = ensureSheetReady_(sheetName);
+  var colCount = SHEET_COL_COUNTS[sheetName] || 9;
+  var lastRow = sheet.getLastRow();
+  if (lastRow <= 1) {
+    __DISPLAY_ROWS_MEMO__[sheetName] = [];
+    return [];
+  }
+  var vals = sheet.getRange(2, 1, lastRow - 1, colCount).getDisplayValues();
+  __DISPLAY_ROWS_MEMO__[sheetName] = vals;
+  return vals;
+}
+
+function getSheetRowsFastValues_(sheetName) {
   var sheet = ensureSheetReady_(sheetName);
   var colCount = SHEET_COL_COUNTS[sheetName] || 9;
   var lastRow = sheet.getLastRow();
   if (lastRow <= 1) return [];
-  return sheet.getRange(2, 1, lastRow - 1, colCount).getDisplayValues();
+  return sheet.getRange(2, 1, lastRow - 1, colCount).getValues();
 }
 
 function shuffleArray_(arr) {
@@ -481,55 +497,83 @@ function getSessionStateForUser_(email, todayJST, dayNum) {
 }
 
 /**
- * Parsing bank Kotoba & Bunpou sebagai objek terstruktur
+ * Parsing bank Kotoba, Bunpou, & QuizHarian dengan Chunked RAM CacheService (30 menit) + getValues() cepat
  */
 function loadAllKotoba_() {
-  var rows = getSheetRowsDisplay_(SHEET_NAMES.KOTOBA);
+  if (__MATERIAL_MEMO__.kotoba) return __MATERIAL_MEMO__.kotoba;
+  var cached = cacheGetChunked_('NT_MAT_KOTOBA');
+  if (Array.isArray(cached) && cached.length > 0) {
+    __MATERIAL_MEMO__.kotoba = cached;
+    return cached;
+  }
+  var rows = getSheetRowsFastValues_(SHEET_NAMES.KOTOBA);
   var list = [];
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i];
+    var id = String(r[COL_KOTOBA.ID] || '').trim();
+    if (!id) continue;
     list.push({
       itemType: 'Kotoba',
-      itemId: r[COL_KOTOBA.ID],
-      kanji: r[COL_KOTOBA.KANJI],
-      hiragana: r[COL_KOTOBA.HIRAGANA],
-      arti: r[COL_KOTOBA.ARTI],
-      contoh: r[COL_KOTOBA.CONTOH],
-      level: String(r[COL_KOTOBA.LEVEL] || 'N5').toUpperCase(),
+      itemId: id,
+      kanji: String(r[COL_KOTOBA.KANJI] || ''),
+      hiragana: String(r[COL_KOTOBA.HIRAGANA] || ''),
+      arti: String(r[COL_KOTOBA.ARTI] || ''),
+      contoh: String(r[COL_KOTOBA.CONTOH] || ''),
+      level: String(r[COL_KOTOBA.LEVEL] || 'N5').toUpperCase().trim(),
       dayNumber: parseDayNum_(r[COL_KOTOBA.DAY_NUM])
     });
   }
+  __MATERIAL_MEMO__.kotoba = list;
+  if (list.length > 0) cachePutChunked_('NT_MAT_KOTOBA', list, MATERIAL_CACHE_TTL_SEC);
   return list;
 }
 
 function loadAllBunpou_() {
-  var rows = getSheetRowsDisplay_(SHEET_NAMES.BUNPOU);
+  if (__MATERIAL_MEMO__.bunpou) return __MATERIAL_MEMO__.bunpou;
+  var cached = cacheGetChunked_('NT_MAT_BUNPOU');
+  if (Array.isArray(cached) && cached.length > 0) {
+    __MATERIAL_MEMO__.bunpou = cached;
+    return cached;
+  }
+  var rows = getSheetRowsFastValues_(SHEET_NAMES.BUNPOU);
   var list = [];
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i];
+    var id = String(r[COL_BUNPOU.ID] || '').trim();
+    if (!id) continue;
     list.push({
       itemType: 'Bunpou',
-      itemId: r[COL_BUNPOU.ID],
-      pola: r[COL_BUNPOU.POLA],
-      penjelasan: r[COL_BUNPOU.PENJELASAN],
-      contoh1: r[COL_BUNPOU.CONTOH1],
-      contoh2: r[COL_BUNPOU.CONTOH2],
-      level: String(r[COL_BUNPOU.LEVEL] || 'N5').toUpperCase(),
+      itemId: id,
+      pola: String(r[COL_BUNPOU.POLA] || ''),
+      penjelasan: String(r[COL_BUNPOU.PENJELASAN] || ''),
+      contoh1: String(r[COL_BUNPOU.CONTOH1] || ''),
+      contoh2: String(r[COL_BUNPOU.CONTOH2] || ''),
+      level: String(r[COL_BUNPOU.LEVEL] || 'N5').toUpperCase().trim(),
       dayNumber: parseDayNum_(r[COL_BUNPOU.DAY_NUM])
     });
   }
+  __MATERIAL_MEMO__.bunpou = list;
+  if (list.length > 0) cachePutChunked_('NT_MAT_BUNPOU', list, MATERIAL_CACHE_TTL_SEC);
   return list;
 }
 
 /**
- * Membaca seluruh soal dari tab QuizHarian (SIANG & MALAM)
+ * Membaca seluruh soal dari tab QuizHarian (SIANG & MALAM) dengan Chunked RAM CacheService
  */
 function loadAllQuizHarian_() {
-  var rows = getSheetRowsDisplay_(SHEET_NAMES.QUIZHARIAN);
+  if (__MATERIAL_MEMO__.quiz) return __MATERIAL_MEMO__.quiz;
+  var cached = cacheGetChunked_('NT_MAT_QUIZ');
+  if (Array.isArray(cached) && cached.length > 0) {
+    __MATERIAL_MEMO__.quiz = cached;
+    return cached;
+  }
+  var rows = getSheetRowsFastValues_(SHEET_NAMES.QUIZHARIAN);
   var list = [];
   var letterMap = { 'A': 0, 'B': 1, 'C': 2, 'D': 3 };
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i];
+    var id = String(r[COL_QUIZ.ID] || '').trim();
+    if (!id) continue;
     var opts = [
       String(r[COL_QUIZ.OPSI_A] || '').trim(),
       String(r[COL_QUIZ.OPSI_B] || '').trim(),
@@ -539,7 +583,7 @@ function loadAllQuizHarian_() {
     var ansLetter = String(r[COL_QUIZ.JAWABAN] || 'A').toUpperCase().trim();
     var ansIdx = letterMap.hasOwnProperty(ansLetter) ? letterMap[ansLetter] : 0;
     list.push({
-      id: r[COL_QUIZ.ID],
+      id: id,
       dayNumber: parseDayNum_(r[COL_QUIZ.DAY_NUM]),
       sesi: String(r[COL_QUIZ.SESI] || 'SIANG').toUpperCase().trim(),
       tipe: String(r[COL_QUIZ.TIPE] || 'PARTIKEL').toUpperCase().trim(),
@@ -551,6 +595,8 @@ function loadAllQuizHarian_() {
       level: String(r[COL_QUIZ.LEVEL] || 'N5').toUpperCase().trim()
     });
   }
+  __MATERIAL_MEMO__.quiz = list;
+  if (list.length > 0) cachePutChunked_('NT_MAT_QUIZ', list, MATERIAL_CACHE_TTL_SEC);
   return list;
 }
 
@@ -1120,6 +1166,7 @@ function apiStartAsagohan(clientToken, requestedDay) {
       return { ok: false, error: 'Asagohan (Makan Pagi) dibuka mulai pukul 05:00 JST. Sekarang pukul ' + jstClock.hhmm + ' JST.' };
     }
     var todayJST = getStudyDateJST_();
+    recordUserPresence_(session.user, 'Belajar Asagohan (Day ' + dayNum + ')');
     var allKotoba = loadAllKotoba_();
     var dayKotoba = getDayKotobaList_(allKotoba, dayNum, session.user.targetLevel || 'ALL');
     var progressMap = buildUserProgressMap_(session.user.email);
@@ -1364,6 +1411,7 @@ function apiSaveAsagohanCheckpoint(clientToken, payload) {
       }
 
       SpreadsheetApp.flush();
+      clearExecutionMemo_();
     } finally {
       lock.releaseLock();
     }
@@ -1398,6 +1446,7 @@ function apiStartHirugohan(clientToken, requestedDay) {
     }
 
     var targetLevel = session.user.targetLevel || 'ALL';
+    recordUserPresence_(session.user, 'Latihan Hirugohan (Day ' + dayNum + ')');
     var progressMap = buildUserProgressMap_(session.user.email);
     var allBunpou = loadAllBunpou_();
     var dayBunpouRaw = getDayBunpouList_(allBunpou, dayNum, targetLevel);
@@ -1536,6 +1585,7 @@ function apiSubmitHirugohan(clientToken, payload) {
       }
 
       SpreadsheetApp.flush();
+      clearExecutionMemo_();
     } finally {
       lock.releaseLock();
     }
@@ -1573,6 +1623,7 @@ function apiStartBangohan(clientToken, requestedDay) {
     }
 
     var todayJST = daily.todayJST;
+    recordUserPresence_(session.user, 'Evaluasi Bangohan (Day ' + dayNum + ')');
     var targetLevel = session.user.targetLevel || 'ALL';
     var progressMap = buildUserProgressMap_(session.user.email);
     var allKotoba = loadAllKotoba_();
@@ -1732,6 +1783,7 @@ function apiSubmitBangohan(clientToken, payload) {
       }
 
       SpreadsheetApp.flush();
+      clearExecutionMemo_();
     } finally {
       lock.releaseLock();
     }
@@ -1875,7 +1927,8 @@ function apiStartNgemil(clientToken, filterType, sortMode, onlyHard) {
     var typeFilter = (filterType === 'Kotoba' || filterType === 'Bunpou') ? filterType : 'ALL';
     var sort = (sortMode === 'random') ? 'random' : 'weakest';
 
-    var todayJST = getTodayJST_();
+    var todayJST = getStudyDateJST_();
+    recordUserPresence_(session.user, isHardOnly ? 'Latihan Deck Pedas' : 'Latihan Deck Ngemil');
     var currentDay = session.user.currentDay || 1;
     var targetLevel = session.user.targetLevel || 'ALL';
     var progressMap = buildUserProgressMap_(session.user.email);
@@ -2011,7 +2064,8 @@ function apiToggleHardMark(clientToken, itemType, itemId, isHard) {
 
     var markVal = Boolean(isHard) ? 'TRUE' : 'FALSE';
     var cleanEmail = session.user.email;
-    var todayJST = getTodayJST_();
+    var todayJST = getStudyDateJST_();
+    recordUserPresence_(session.user, isHardOnly ? 'Latihan Deck Pedas' : 'Latihan Deck Ngemil');
     var nowJST = getNowJST_();
 
     var lock = LockService.getScriptLock();
@@ -2044,6 +2098,7 @@ function apiToggleHardMark(clientToken, itemType, itemId, isHard) {
         ]);
       }
       SpreadsheetApp.flush();
+      clearExecutionMemo_();
     } finally {
       lock.releaseLock();
     }
@@ -2068,7 +2123,8 @@ function apiLogStudyMinutes(clientToken, minutesDelta) {
   try {
     var session = requireAuth_(clientToken);
     var addMins = Math.max(1, Math.min(180, parseInt(minutesDelta, 10) || 1));
-    var todayJST = getTodayJST_();
+    var todayJST = getStudyDateJST_();
+    recordUserPresence_(session.user, isHardOnly ? 'Latihan Deck Pedas' : 'Latihan Deck Ngemil');
     var now = getNowJST_();
 
     var lock = LockService.getScriptLock();
@@ -2091,6 +2147,7 @@ function apiLogStudyMinutes(clientToken, minutesDelta) {
         ]);
       }
       SpreadsheetApp.flush();
+      clearExecutionMemo_();
     } finally {
       lock.releaseLock();
     }
@@ -2230,6 +2287,7 @@ function apiUpdateJlptDate(clientToken, dateStr) {
       var sheet = ensureSheetReady_(SHEET_NAMES.USERS);
       sheet.getRange(found.rowIndex, COL_USERS.JLPT_TARGET_DATE + 1).setValue(cleanDate);
       SpreadsheetApp.flush();
+      clearExecutionMemo_();
     } finally {
       lock.releaseLock();
     }
@@ -2258,6 +2316,7 @@ function apiGetBunpouNotes(clientToken, requestedDay) {
     var targetLevel = session.user.targetLevel || 'ALL';
     var filterDay = 0; // 0 = Semua Day Terbuka
 
+    recordUserPresence_(session.user, 'Membaca Catatan Bunpou');
     var allBunpou = loadAllBunpou_();
     var maxAllowedDay = currentDay;
     if (isAdmin) {
@@ -2344,6 +2403,7 @@ function apiSearchStudyMaterials(clientToken, params) {
   try {
     var session = requireAuth_(clientToken);
     var p = params || {};
+    recordUserPresence_(session.user, 'Mencari Materi (Kamus)');
     var query = String(p.query || '').toLowerCase().trim();
     var type = (p.type === 'Kotoba' || p.type === 'Bunpou') ? p.type : 'ALL';
     var page = Math.max(1, parseInt(p.page, 10) || 1);
