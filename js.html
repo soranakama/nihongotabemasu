@@ -499,6 +499,8 @@
     document.getElementById('userRoleTag').classList.toggle('hidden', !isAdmin);
     document.getElementById('navBtnAdmin').classList.toggle('hidden', !isAdmin);
     document.getElementById('mNavAdmin').classList.toggle('hidden', !isAdmin);
+    var topAdmBtn = document.getElementById('btnTopbarAdmin');
+    if (topAdmBtn) topAdmBtn.classList.toggle('hidden', !isAdmin);
     document.getElementById('drawerUserName').textContent = name + (isAdmin ? ' (Admin)' : '');
     document.getElementById('drawerUserEmail').textContent = APP.user.email;
 
@@ -2937,12 +2939,18 @@
       return;
     }
 
+    var isAdminViewer = Boolean(APP.user && APP.user.role === 'Admin');
     var myRankBanner = data.myRank > 0
       ? '<div class="banner-box success" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
           '<span>Posisi Anda saat ini: <strong>Peringkat #' + escapeHtml(data.myRank) + '</strong> dari ' + escapeHtml(data.totalUsers) + ' pembelajar</span>' +
           '<span>Periode: <strong>' + (scope === 'today' ? ('Hari Ini (' + escapeHtml(data.todayJST) + ')') : 'Total Kumulatif') + '</strong></span>' +
         '</div>'
-      : '';
+      : (isAdminViewer
+          ? '<div class="banner-box info" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+              '<span><strong>Mode Pengajar (Admin)</strong> &mdash; Akun Admin disembunyikan dari papan peringkat siswa agar persaingan tetap adil.</span>' +
+              '<span>Total Siswa: <strong>' + escapeHtml(data.totalUsers) + '</strong></span>' +
+            '</div>'
+          : '');
 
     // Podium Top 3
     var top3 = data.entries.slice(0, 3);

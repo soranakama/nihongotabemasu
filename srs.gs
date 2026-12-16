@@ -1767,8 +1767,8 @@ function apiGetLeaderboard(clientToken, scope) {
   try {
     var session = requireAuth_(clientToken);
     var mode = (scope === 'today') ? 'today' : 'all';
-    var todayJST = getTodayJST_();
-    var yesterdayJST = getYesterdayJST_();
+    var todayJST = getStudyDateJST_();
+    var yesterdayJST = getYesterdayStudyDateJST_();
 
     var userRows = getSheetRowsDisplay_(SHEET_NAMES.USERS);
     var logRows = getSheetRowsDisplay_(SHEET_NAMES.DAILYLOG);
@@ -1814,6 +1814,10 @@ function apiGetLeaderboard(clientToken, scope) {
       var ur = userRows[u];
       var uEmail = String(ur[COL_USERS.EMAIL] || '').toLowerCase().trim();
       if (!uEmail) continue;
+      var uRole = String(ur[COL_USERS.ROLE] || 'Learner').trim();
+      var uStatus = String(ur[COL_USERS.ACCOUNT_STATUS] || 'Active').trim();
+      // Sembunyikan akun Admin dan akun yang diblokir dari Papan Peringkat siswa
+      if (uRole === 'Admin' || uStatus === 'Blocked') continue;
 
       var streak = todayStreakMap.hasOwnProperty(uEmail) ? todayStreakMap[uEmail] : (yestStreakMap[uEmail] || 0);
       var xpVal = (mode === 'today') ? (xpTodayMap[uEmail] || 0) : (xpAllMap[uEmail] || 0);

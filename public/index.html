@@ -2545,6 +2545,16 @@
       display: none !important;
     }
 
+    .mobile-admin-btn {
+      display: inline-flex;
+      background: var(--accent-shuiro-soft);
+      border-color: rgba(200, 75, 49, 0.35);
+      color: var(--accent-shuiro-dark);
+      font-weight: 700;
+      padding: 6px 9px;
+      font-size: 0.78rem;
+    }
+
     .mobile-bottom-nav {
       display: block;
       width: 100%;
@@ -2616,6 +2626,10 @@
   .day-pill.admin_open:hover {
     transform: translateY(-1px);
     border-color: var(--accent-amber);
+  }
+
+  .mobile-admin-btn {
+    display: none;
   }
 
   .auth-theme-btn {
@@ -2887,6 +2901,11 @@
           <option value="N2">Level: N2</option>
           <option value="N1">Level: N1</option>
         </select>
+
+        <button type="button" class="icon-btn mobile-admin-btn hidden" id="btnTopbarAdmin" data-action="nav-admin" title="Buka Dapur Materi (Admin)" aria-label="Buka Dapur Materi">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Dapur</span>
+        </button>
 
         <button type="button" class="icon-btn theme-toggle-btn" id="btnThemeTopbar" data-action="toggle-theme" title="Ganti Mode Gelap / Terang" aria-label="Ganti Mode Gelap / Terang">
           <span class="theme-icon-slot"></span>
@@ -3622,6 +3641,8 @@
     document.getElementById('userRoleTag').classList.toggle('hidden', !isAdmin);
     document.getElementById('navBtnAdmin').classList.toggle('hidden', !isAdmin);
     document.getElementById('mNavAdmin').classList.toggle('hidden', !isAdmin);
+    var topAdmBtn = document.getElementById('btnTopbarAdmin');
+    if (topAdmBtn) topAdmBtn.classList.toggle('hidden', !isAdmin);
     document.getElementById('drawerUserName').textContent = name + (isAdmin ? ' (Admin)' : '');
     document.getElementById('drawerUserEmail').textContent = APP.user.email;
 
@@ -6060,12 +6081,18 @@
       return;
     }
 
+    var isAdminViewer = Boolean(APP.user && APP.user.role === 'Admin');
     var myRankBanner = data.myRank > 0
       ? '<div class="banner-box success" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
           '<span>Posisi Anda saat ini: <strong>Peringkat #' + escapeHtml(data.myRank) + '</strong> dari ' + escapeHtml(data.totalUsers) + ' pembelajar</span>' +
           '<span>Periode: <strong>' + (scope === 'today' ? ('Hari Ini (' + escapeHtml(data.todayJST) + ')') : 'Total Kumulatif') + '</strong></span>' +
         '</div>'
-      : '';
+      : (isAdminViewer
+          ? '<div class="banner-box info" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+              '<span><strong>Mode Pengajar (Admin)</strong> &mdash; Akun Admin disembunyikan dari papan peringkat siswa agar persaingan tetap adil.</span>' +
+              '<span>Total Siswa: <strong>' + escapeHtml(data.totalUsers) + '</strong></span>' +
+            '</div>'
+          : '');
 
     // Podium Top 3
     var top3 = data.entries.slice(0, 3);
